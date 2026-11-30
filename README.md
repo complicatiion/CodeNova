@@ -2,8 +2,6 @@
 
 **A fast, open-source editor for code and text – the clean look of a modern editor with the everyday depth of a classic one.**
 
-![CodeNova](/preview/favicon.png)
-
 ![CodeNova](/preview/preview-collage.png)
 
 CodeNova opens your files in **tabs**, shows a whole project folder in the **explorer**, highlights **hundreds of languages** and stays smooth with **very large files**. Encodings and line endings are always visible in the status bar and can be changed with two clicks – like you know it from Notepad++. Tabs can be put **side by side** or pulled out into **their own window**.
