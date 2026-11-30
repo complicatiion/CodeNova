@@ -1,0 +1,91 @@
+{
+  // Bootstrap 5 snippets (prefix "bs-"). CodeNova also expands Emmet abbreviations with Tab (ul>li*3).
+  "Bootstrap 5 page": {
+    "prefix": "bs-page",
+    "body": [
+      "<!DOCTYPE html>",
+      "<html lang=\"${1:en}\">",
+      "<head>",
+      "\t<meta charset=\"UTF-8\">",
+      "\t<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">",
+      "\t<title>${2:Document}</title>",
+      "\t<link href=\"https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css\" rel=\"stylesheet\">",
+      "</head>",
+      "<body>",
+      "\t<div class=\"container py-4\">",
+      "\t\t$0",
+      "\t</div>",
+      "\t<script src=\"https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js\"></script>",
+      "</body>",
+      "</html>"
+    ],
+    "description": "HTML page with Bootstrap 5 from the CDN"
+  },
+  "Bootstrap container": { "prefix": "bs-container", "body": ["<div class=\"${1|container,container-fluid,container-md,container-lg|}\">", "\t$0", "</div>"], "description": "Container" },
+  "Bootstrap row with columns": {
+    "prefix": "bs-row",
+    "body": ["<div class=\"row ${1:g-3}\">", "\t<div class=\"col-${2:md}-${3:6}\">$4</div>", "\t<div class=\"col-$2-$3\">$0</div>", "</div>"],
+    "description": "Grid row with two columns"
+  },
+  "Bootstrap card": {
+    "prefix": "bs-card",
+    "body": [
+      "<div class=\"card\">",
+      "\t<div class=\"card-body\">",
+      "\t\t<h5 class=\"card-title\">${1:Title}</h5>",
+      "\t\t<p class=\"card-text\">${2:Text}</p>",
+      "\t\t<a href=\"${3:#}\" class=\"btn btn-primary\">${4:Go}</a>",
+      "\t</div>",
+      "</div>"
+    ],
+    "description": "Card"
+  },
+  "Bootstrap button": { "prefix": "bs-btn", "body": ["<button type=\"button\" class=\"btn btn-${1|primary,secondary,success,danger,warning,info,light,dark,outline-primary,link|}\">${2:Button}</button>"], "description": "Button" },
+  "Bootstrap alert": { "prefix": "bs-alert", "body": ["<div class=\"alert alert-${1|primary,secondary,success,danger,warning,info|}\" role=\"alert\">", "\t${2:Message}", "</div>"], "description": "Alert" },
+  "Bootstrap navbar": {
+    "prefix": "bs-navbar",
+    "body": [
+      "<nav class=\"navbar navbar-expand-lg bg-body-tertiary\">",
+      "\t<div class=\"container\">",
+      "\t\t<a class=\"navbar-brand\" href=\"#\">${1:Brand}</a>",
+      "\t\t<button class=\"navbar-toggler\" type=\"button\" data-bs-toggle=\"collapse\" data-bs-target=\"#${2:mainNav}\" aria-controls=\"$2\" aria-expanded=\"false\" aria-label=\"Toggle navigation\">",
+      "\t\t\t<span class=\"navbar-toggler-icon\"></span>",
+      "\t\t</button>",
+      "\t\t<div class=\"collapse navbar-collapse\" id=\"$2\">",
+      "\t\t\t<ul class=\"navbar-nav ms-auto\">",
+      "\t\t\t\t<li class=\"nav-item\"><a class=\"nav-link active\" aria-current=\"page\" href=\"#\">${3:Home}</a></li>",
+      "\t\t\t\t<li class=\"nav-item\"><a class=\"nav-link\" href=\"#\">${4:Link}</a></li>$0",
+      "\t\t\t</ul>",
+      "\t\t</div>",
+      "\t</div>",
+      "</nav>"
+    ],
+    "description": "Responsive navbar"
+  },
+  "Bootstrap modal": {
+    "prefix": "bs-modal",
+    "body": [
+      "<div class=\"modal fade\" id=\"${1:myModal}\" tabindex=\"-1\" aria-labelledby=\"$1Label\" aria-hidden=\"true\">",
+      "\t<div class=\"modal-dialog\">",
+      "\t\t<div class=\"modal-content\">",
+      "\t\t\t<div class=\"modal-header\">",
+      "\t\t\t\t<h1 class=\"modal-title fs-5\" id=\"$1Label\">${2:Title}</h1>",
+      "\t\t\t\t<button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"modal\" aria-label=\"Close\"></button>",
+      "\t\t\t</div>",
+      "\t\t\t<div class=\"modal-body\">$0</div>",
+      "\t\t\t<div class=\"modal-footer\">",
+      "\t\t\t\t<button type=\"button\" class=\"btn btn-secondary\" data-bs-dismiss=\"modal\">Close</button>",
+      "\t\t\t\t<button type=\"button\" class=\"btn btn-primary\">${3:Save}</button>",
+      "\t\t\t</div>",
+      "\t\t</div>",
+      "\t</div>",
+      "</div>"
+    ],
+    "description": "Modal dialog"
+  },
+  "Bootstrap form field": {
+    "prefix": "bs-input",
+    "body": ["<div class=\"mb-3\">", "\t<label for=\"${1:email}\" class=\"form-label\">${2:Email}</label>", "\t<input type=\"${3:email}\" class=\"form-control\" id=\"$1\" placeholder=\"$4\">", "</div>"],
+    "description": "Label and input"
+  }
+}

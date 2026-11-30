@@ -1,0 +1,51 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:CodeNova.App.ViewModels"
+             xmlns:ctl="using:CodeNova.App.Controls"
+             x:Class="CodeNova.App.Views.PreviewView"
+             x:DataType="vm:PreviewTabViewModel">
+  <DockPanel>
+    <!-- Toolbar: reload, home, address, device widths, live edit, open in browser -->
+    <Border DockPanel.Dock="Top" Background="{DynamicResource B.BgWindow}" BorderBrush="{DynamicResource B.Border}" BorderThickness="0,0,0,1" Padding="6,4">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+          <Button Classes="icon small" Command="{Binding ReloadCommand}" ToolTip.Tip="{DynamicResource S.Preview.Reload}"><ctl:LineIcon Icon="rotate-cw" Size="15" /></Button>
+          <Button Classes="icon small" Command="{Binding HomeCommand}" ToolTip.Tip="{DynamicResource S.Preview.Home}"><ctl:LineIcon Icon="house" Size="15" /></Button>
+        </StackPanel>
+        <TextBox Grid.Column="1" Classes="mono" Text="{Binding Address, Mode=OneWay}" IsReadOnly="True" FontSize="12" MinHeight="26" Height="26" Padding="8,3" Margin="6,0" VerticalContentAlignment="Center" />
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+          <ToggleButton Classes="chip" IsChecked="{Binding DeviceWidth, Converter={x:Static vm:WidthIs.Full}, Mode=OneWay}" Command="{Binding SetWidthCommand}" CommandParameter="0" ToolTip.Tip="{DynamicResource S.Preview.Full}">
+            <ctl:LineIcon Icon="monitor" Size="14" />
+          </ToggleButton>
+          <ToggleButton Classes="chip" IsChecked="{Binding DeviceWidth, Converter={x:Static vm:WidthIs.Tablet}, Mode=OneWay}" Command="{Binding SetWidthCommand}" CommandParameter="768" ToolTip.Tip="768 px">
+            <ctl:LineIcon Icon="laptop" Size="14" />
+          </ToggleButton>
+          <ToggleButton Classes="chip" IsChecked="{Binding DeviceWidth, Converter={x:Static vm:WidthIs.Phone}, Mode=OneWay}" Command="{Binding SetWidthCommand}" CommandParameter="390" ToolTip.Tip="390 px">
+            <ctl:LineIcon Icon="smartphone" Size="14" />
+          </ToggleButton>
+          <ToggleButton Classes="chip" IsChecked="{Binding LiveEdit}" ToolTip.Tip="{DynamicResource S.Preview.LiveTip}">
+            <StackPanel Orientation="Horizontal" Spacing="5"><ctl:LineIcon Icon="zap" Size="13" /><TextBlock Text="Live" /></StackPanel>
+          </ToggleButton>
+          <Button Classes="icon small" Command="{Binding OpenExternalCommand}" ToolTip.Tip="{DynamicResource S.Preview.External}"><ctl:LineIcon Icon="external-link" Size="15" /></Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- Page; a narrow device width centers the page on a gray stage -->
+    <Panel Background="{DynamicResource B.SurfaceRaised}">
+      <Border x:Name="Frame" BorderBrush="{DynamicResource B.Border}" ClipToBounds="True" />
+      <Border x:Name="Unavailable" IsVisible="False" Classes="card" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="460">
+        <StackPanel Spacing="12">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <ctl:LineIcon Icon="triangle-alert" Size="18" Foreground="{DynamicResource B.WarningText}" />
+            <TextBlock Classes="cardtitle" Text="{DynamicResource S.Preview.NoWebView}" />
+          </StackPanel>
+          <TextBlock x:Name="UnavailableText" Classes="muted" TextWrapping="Wrap" />
+          <Button Classes="primary" HorizontalAlignment="Right" Command="{Binding OpenExternalCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6"><ctl:LineIcon Icon="external-link" Size="14" /><TextBlock Text="{DynamicResource S.Preview.External}" /></StackPanel>
+          </Button>
+        </StackPanel>
+      </Border>
+    </Panel>
+  </DockPanel>
+</UserControl>

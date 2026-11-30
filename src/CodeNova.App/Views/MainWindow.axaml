@@ -1,0 +1,526 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:CodeNova.App.ViewModels"
+        xmlns:v="using:CodeNova.App.Views"
+        xmlns:ctl="using:CodeNova.App.Controls"
+        x:Class="CodeNova.App.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="{Binding WindowTitle}"
+        Icon="/Assets/codenova.ico"
+        Width="1360" Height="860" MinWidth="720" MinHeight="460"
+        WindowStartupLocation="CenterScreen"
+        DragDrop.AllowDrop="True">
+
+  <Window.KeyBindings>
+    <KeyBinding Gesture="Ctrl+N" Command="{Binding NewFileCommand}" />
+    <KeyBinding Gesture="Ctrl+O" Command="{Binding OpenFileCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+O" Command="{Binding OpenFolderPickCommand}" />
+    <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+S" Command="{Binding SaveAsCommand}" />
+    <KeyBinding Gesture="Ctrl+Alt+S" Command="{Binding SaveAllCommand}" />
+    <KeyBinding Gesture="Ctrl+W" Command="{Binding CloseTabCommand}" />
+    <KeyBinding Gesture="Ctrl+F4" Command="{Binding CloseTabCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+N" Command="{Binding NewWindowCommand}" />
+    <KeyBinding Gesture="Ctrl+Tab" Command="{Binding NextTabCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+Tab" Command="{Binding PreviousTabCommand}" />
+    <KeyBinding Gesture="Ctrl+PageDown" Command="{Binding NextTabCommand}" />
+    <KeyBinding Gesture="Ctrl+PageUp" Command="{Binding PreviousTabCommand}" />
+    <KeyBinding Gesture="Ctrl+D" Command="{Binding DuplicateLineCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+K" Command="{Binding DeleteLineCommand}" />
+    <KeyBinding Gesture="Alt+Up" Command="{Binding MoveLineUpCommand}" />
+    <KeyBinding Gesture="Alt+Down" Command="{Binding MoveLineDownCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+U" Command="{Binding UpperCaseCommand}" />
+    <KeyBinding Gesture="Ctrl+U" Command="{Binding LowerCaseCommand}" />
+    <KeyBinding Gesture="Ctrl+OemQuestion" Command="{Binding ToggleCommentCommand}" />
+    <KeyBinding Gesture="Ctrl+Divide" Command="{Binding ToggleCommentCommand}" />
+    <KeyBinding Gesture="Ctrl+H" Command="{Binding ReplaceCommand}" />
+    <KeyBinding Gesture="F3" Command="{Binding FindNextCommand}" />
+    <KeyBinding Gesture="Shift+F3" Command="{Binding FindPreviousCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+F" Command="{Binding FindInFilesCommand}" />
+    <KeyBinding Gesture="Ctrl+G" Command="{Binding GoToLineCommand}" />
+    <KeyBinding Gesture="Ctrl+B" Command="{Binding ToggleSidebarCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+E" Command="{Binding ShowSidebarCommand}" CommandParameter="explorer" />
+    <KeyBinding Gesture="Ctrl+J" Command="{Binding ToggleBottomPanelCommand}" />
+    <KeyBinding Gesture="Alt+Z" Command="{Binding ToggleWordWrapCommand}" />
+    <KeyBinding Gesture="Ctrl+OemPlus" Command="{Binding ZoomInCommand}" />
+    <KeyBinding Gesture="Ctrl+Add" Command="{Binding ZoomInCommand}" />
+    <KeyBinding Gesture="Ctrl+OemMinus" Command="{Binding ZoomOutCommand}" />
+    <KeyBinding Gesture="Ctrl+Subtract" Command="{Binding ZoomOutCommand}" />
+    <KeyBinding Gesture="Ctrl+D0" Command="{Binding ZoomResetCommand}" />
+    <KeyBinding Gesture="Ctrl+OemPipe" Command="{Binding SplitRightCommand}" />
+    <KeyBinding Gesture="Ctrl+Alt+Right" Command="{Binding FocusOtherGroupCommand}" />
+    <KeyBinding Gesture="Ctrl+Alt+Left" Command="{Binding FocusOtherGroupCommand}" />
+    <KeyBinding Gesture="Ctrl+OemComma" Command="{Binding OpenSettingsCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+V" Command="{Binding OpenPreviewCommand}" />
+    <KeyBinding Gesture="Ctrl+OemTilde" Command="{Binding ShowPanelCommand}" CommandParameter="terminal" />
+    <KeyBinding Gesture="Ctrl+Shift+OemTilde" Command="{Binding NewTerminalCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+M" Command="{Binding ShowPanelCommand}" CommandParameter="problems" />
+    <KeyBinding Gesture="Ctrl+Shift+B" Command="{Binding RunGroupTaskCommand}" CommandParameter="build" />
+    <KeyBinding Gesture="F5" Command="{Binding RunGroupTaskCommand}" CommandParameter="run" />
+    <KeyBinding Gesture="Shift+F5" Command="{Binding StopTasksCommand}" />
+    <KeyBinding Gesture="F8" Command="{Binding NextProblemCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+P" Command="{Binding ShowCommandPaletteCommand}" />
+    <KeyBinding Gesture="F1" Command="{Binding ShowCommandPaletteCommand}" />
+    <KeyBinding Gesture="Ctrl+P" Command="{Binding QuickOpenCommand}" />
+    <KeyBinding Gesture="Ctrl+R" Command="{Binding GoToSymbolCommand}" />
+  </Window.KeyBindings>
+
+  <DockPanel>
+
+    <!-- ===================================================== Menu bar -->
+    <Border DockPanel.Dock="Top" Background="{DynamicResource B.BgWindow}" BorderBrush="{DynamicResource B.Border}" BorderThickness="0,0,0,1">
+      <Menu x:Name="MainMenu" Classes="main">
+        <MenuItem Header="{DynamicResource S.Menu.File}">
+          <MenuItem Header="{DynamicResource S.Menu.NewFile}" Command="{Binding NewFileCommand}" InputGesture="Ctrl+N"><MenuItem.Icon><ctl:LineIcon Icon="file-plus" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.NewWindow}" Command="{Binding NewWindowCommand}" InputGesture="Ctrl+Shift+N"><MenuItem.Icon><ctl:LineIcon Icon="app-window" /></MenuItem.Icon></MenuItem>
+          <Separator />
+          <MenuItem Header="{DynamicResource S.Menu.OpenFile}" Command="{Binding OpenFileCommand}" InputGesture="Ctrl+O"><MenuItem.Icon><ctl:LineIcon Icon="file" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.OpenFolder}" Command="{Binding OpenFolderPickCommand}" InputGesture="Ctrl+Shift+O"><MenuItem.Icon><ctl:LineIcon Icon="folder-open" /></MenuItem.Icon></MenuItem>
+          <MenuItem x:Name="RecentMenu" Header="{DynamicResource S.Menu.Recent}" SubmenuOpened="RecentMenuOpened"><MenuItem.Icon><ctl:LineIcon Icon="history" /></MenuItem.Icon><Separator /></MenuItem>
+          <Separator />
+          <MenuItem Header="{DynamicResource S.Menu.Save}" Command="{Binding SaveCommand}" InputGesture="Ctrl+S"><MenuItem.Icon><ctl:LineIcon Icon="save" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.SaveAs}" Command="{Binding SaveAsCommand}" InputGesture="Ctrl+Shift+S"><MenuItem.Icon><ctl:LineIcon Icon="file-down" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.SaveAll}" Command="{Binding SaveAllCommand}" InputGesture="Ctrl+Alt+S"><MenuItem.Icon><ctl:LineIcon Icon="save-all" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.Reload}" Command="{Binding ReloadFromDiskCommand}"><MenuItem.Icon><ctl:LineIcon Icon="refresh-cw" /></MenuItem.Icon></MenuItem>
+          <Separator />
+          <MenuItem Header="{DynamicResource S.Menu.CloseTab}" Command="{Binding CloseTabCommand}" InputGesture="Ctrl+W"><MenuItem.Icon><ctl:LineIcon Icon="x" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.CloseAll}" Command="{Binding CloseAllCommand}"><MenuItem.Icon><ctl:LineIcon Icon="file-x" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.CloseFolder}" Command="{Binding CloseFolderCommand}"><MenuItem.Icon><ctl:LineIcon Icon="folder" /></MenuItem.Icon></MenuItem>
+          <Separator />
+          <MenuItem Header="{DynamicResource S.Menu.Exit}" Command="{Binding ExitCommand}" InputGesture="Alt+F4"><MenuItem.Icon><ctl:LineIcon Icon="log-out" /></MenuItem.Icon></MenuItem>
+        </MenuItem>
+
+        <MenuItem Header="{DynamicResource S.Menu.Edit}">
+          <MenuItem Header="{DynamicResource S.Menu.Undo}" Command="{Binding UndoCommand}" InputGesture="Ctrl+Z"><MenuItem.Icon><ctl:LineIcon Icon="undo-2" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.Redo}" Command="{Binding RedoCommand}" InputGesture="Ctrl+Y"><MenuItem.Icon><ctl:LineIcon Icon="redo-2" /></MenuItem.Icon></MenuItem>
+          <Separator />
+          <MenuItem Header="{DynamicResource S.Menu.Cut}" Command="{Binding CutCommand}" InputGesture="Ctrl+X"><MenuItem.Icon><ctl:LineIcon Icon="scissors" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.Copy}" Command="{Binding CopyCommand}" InputGesture="Ctrl+C"><MenuItem.Icon><ctl:LineIcon Icon="copy" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.Paste}" Command="{Binding PasteCommand}" InputGesture="Ctrl+V"><MenuItem.Icon><ctl:LineIcon Icon="clipboard-paste" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.SelectAll}" Command="{Binding SelectAllCommand}" InputGesture="Ctrl+A"><MenuItem.Icon><ctl:LineIcon Icon="text-select" /></MenuItem.Icon></MenuItem>
+          <Separator />
+          <MenuItem Header="{DynamicResource S.Menu.DuplicateLine}" Command="{Binding DuplicateLineCommand}" InputGesture="Ctrl+D"><MenuItem.Icon><ctl:LineIcon Icon="copy-plus" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.DeleteLine}" Command="{Binding DeleteLineCommand}" InputGesture="Ctrl+Shift+K"><MenuItem.Icon><ctl:LineIcon Icon="eraser" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.MoveLineUp}" Command="{Binding MoveLineUpCommand}" InputGesture="Alt+Up"><MenuItem.Icon><ctl:LineIcon Icon="arrow-up" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.MoveLineDown}" Command="{Binding MoveLineDownCommand}" InputGesture="Alt+Down"><MenuItem.Icon><ctl:LineIcon Icon="arrow-down-to-line" /></MenuItem.Icon></MenuItem>
+          <Separator />
+          <MenuItem Header="{DynamicResource S.Menu.ToggleComment}" Command="{Binding ToggleCommentCommand}"><MenuItem.Icon><ctl:LineIcon Icon="hash" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.UpperCase}" Command="{Binding UpperCaseCommand}" InputGesture="Ctrl+Shift+U"><MenuItem.Icon><ctl:LineIcon Icon="case-sensitive" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.LowerCase}" Command="{Binding LowerCaseCommand}" InputGesture="Ctrl+U"><MenuItem.Icon><ctl:LineIcon Icon="type" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.TrimWhitespace}" Command="{Binding TrimWhitespaceCommand}"><MenuItem.Icon><ctl:LineIcon Icon="pilcrow" /></MenuItem.Icon></MenuItem>
+          <Separator />
+          <MenuItem Header="{DynamicResource S.Menu.Format}" Command="{Binding FormatDocumentCommand}" InputGesture="Shift+Alt+F"><MenuItem.Icon><ctl:LineIcon Icon="wand-sparkles" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.RenameSymbol}" Command="{Binding RenameSymbolCommand}" InputGesture="F2"><MenuItem.Icon><ctl:LineIcon Icon="pencil" /></MenuItem.Icon></MenuItem>
+        </MenuItem>
+
+        <MenuItem Header="{DynamicResource S.Menu.Search}">
+          <MenuItem Header="{DynamicResource S.Menu.Find}" Command="{Binding FindCommand}" InputGesture="Ctrl+F"><MenuItem.Icon><ctl:LineIcon Icon="search" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.Replace}" Command="{Binding ReplaceCommand}" InputGesture="Ctrl+H"><MenuItem.Icon><ctl:LineIcon Icon="replace" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.FindNext}" Command="{Binding FindNextCommand}" InputGesture="F3"><MenuItem.Icon><ctl:LineIcon Icon="arrow-right" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.FindPrevious}" Command="{Binding FindPreviousCommand}" InputGesture="Shift+F3"><MenuItem.Icon><ctl:LineIcon Icon="arrow-left" /></MenuItem.Icon></MenuItem>
+          <Separator />
+          <MenuItem Header="{DynamicResource S.Menu.FindInFiles}" Command="{Binding FindInFilesCommand}" InputGesture="Ctrl+Shift+F"><MenuItem.Icon><ctl:LineIcon Icon="text-search" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.GoToLine}" Command="{Binding GoToLineCommand}" InputGesture="Ctrl+G"><MenuItem.Icon><ctl:LineIcon Icon="corner-down-left" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.QuickOpen}" Command="{Binding QuickOpenCommand}" InputGesture="Ctrl+P"><MenuItem.Icon><ctl:LineIcon Icon="file-search" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.GoToSymbol}" Command="{Binding GoToSymbolCommand}" InputGesture="Ctrl+R"><MenuItem.Icon><ctl:LineIcon Icon="braces" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.References}" Command="{Binding FindReferencesCommand}" InputGesture="Shift+F12"><MenuItem.Icon><ctl:LineIcon Icon="list-tree" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.GoToDefinition}" Command="{Binding GoToDefinitionCommand}" InputGesture="F12"><MenuItem.Icon><ctl:LineIcon Icon="arrow-up-right" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.NextProblem}" Command="{Binding NextProblemCommand}" InputGesture="F8"><MenuItem.Icon><ctl:LineIcon Icon="circle-alert" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.Suggest}" Command="{Binding TriggerCompletionCommand}" InputGesture="Ctrl+Space"><MenuItem.Icon><ctl:LineIcon Icon="sparkles" /></MenuItem.Icon></MenuItem>
+        </MenuItem>
+
+        <MenuItem Header="{DynamicResource S.Menu.View}">
+          <MenuItem Header="{DynamicResource S.Menu.Palette}" Command="{Binding ShowCommandPaletteCommand}" InputGesture="Ctrl+Shift+P"><MenuItem.Icon><ctl:LineIcon Icon="command" /></MenuItem.Icon></MenuItem>
+          <Separator />
+          <MenuItem Header="{DynamicResource S.Menu.Explorer}" Command="{Binding ShowSidebarCommand}" CommandParameter="explorer" InputGesture="Ctrl+Shift+E"><MenuItem.Icon><ctl:LineIcon Icon="files" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.ToggleSidebar}" Command="{Binding ToggleSidebarCommand}" InputGesture="Ctrl+B"><MenuItem.Icon><ctl:LineIcon Icon="panel-left" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.BottomPanel}" Command="{Binding ToggleBottomPanelCommand}" InputGesture="Ctrl+J"><MenuItem.Icon><ctl:LineIcon Icon="panel-bottom" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Panel.Problems}" Command="{Binding ShowPanelCommand}" CommandParameter="problems" InputGesture="Ctrl+Shift+M"><MenuItem.Icon><ctl:LineIcon Icon="circle-alert" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Panel.Output}" Command="{Binding ShowPanelCommand}" CommandParameter="output"><MenuItem.Icon><ctl:LineIcon Icon="scroll-text" /></MenuItem.Icon></MenuItem>
+          <Separator />
+          <MenuItem Header="{DynamicResource S.Menu.WordWrap}" Command="{Binding ToggleWordWrapCommand}" InputGesture="Alt+Z"><MenuItem.Icon><ctl:LineIcon Icon="wrap-text" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.Whitespace}" Command="{Binding ToggleWhitespaceCommand}"><MenuItem.Icon><ctl:LineIcon Icon="pilcrow" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.EndOfLine}" Command="{Binding ToggleEndOfLineCommand}"><MenuItem.Icon><ctl:LineIcon Icon="corner-down-left" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.LineNumbers}" Command="{Binding ToggleLineNumbersCommand}"><MenuItem.Icon><ctl:LineIcon Icon="list-ordered" /></MenuItem.Icon></MenuItem>
+          <Separator />
+          <MenuItem Header="{DynamicResource S.Menu.FoldAll}" Command="{Binding FoldAllCommand}"><MenuItem.Icon><ctl:LineIcon Icon="list-collapse" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.UnfoldAll}" Command="{Binding UnfoldAllCommand}"><MenuItem.Icon><ctl:LineIcon Icon="list" /></MenuItem.Icon></MenuItem>
+          <Separator />
+          <MenuItem Header="{DynamicResource S.Menu.ZoomIn}" Command="{Binding ZoomInCommand}"><MenuItem.Icon><ctl:LineIcon Icon="zoom-in" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.ZoomOut}" Command="{Binding ZoomOutCommand}"><MenuItem.Icon><ctl:LineIcon Icon="zoom-out" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.ZoomReset}" Command="{Binding ZoomResetCommand}"><MenuItem.Icon><ctl:LineIcon Icon="scaling" /></MenuItem.Icon></MenuItem>
+          <Separator />
+          <MenuItem Header="{DynamicResource S.Menu.SplitRight}" Command="{Binding SplitRightCommand}"><MenuItem.Icon><ctl:LineIcon Icon="columns-2" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.SplitDown}" Command="{Binding SplitBelowCommand}"><MenuItem.Icon><ctl:LineIcon Icon="rows-2" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.CloseSplit}" Command="{Binding CloseSplitCommand}" IsEnabled="{Binding IsSplit}"><MenuItem.Icon><ctl:LineIcon Icon="square" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.MoveToWindow}" Command="{Binding MoveTabToNewWindowCommand}"><MenuItem.Icon><ctl:LineIcon Icon="external-link" /></MenuItem.Icon></MenuItem>
+          <Separator />
+          <MenuItem Header="{DynamicResource S.Menu.Preview}" Command="{Binding OpenPreviewCommand}" InputGesture="Ctrl+Shift+V"><MenuItem.Icon><ctl:LineIcon Icon="globe" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.PreviewBrowser}" Command="{Binding OpenPreviewInBrowserCommand}"><MenuItem.Icon><ctl:LineIcon Icon="external-link" /></MenuItem.Icon></MenuItem>
+          <Separator />
+          <MenuItem Header="{DynamicResource S.Menu.FullScreen}" Click="FullScreenClick" InputGesture="F11"><MenuItem.Icon><ctl:LineIcon Icon="maximize" /></MenuItem.Icon></MenuItem>
+        </MenuItem>
+
+        <MenuItem Header="{DynamicResource S.Menu.Terminal}">
+          <MenuItem Header="{DynamicResource S.Terminal.New}" Command="{Binding NewTerminalCommand}" InputGesture="Ctrl+Shift+OemTilde"><MenuItem.Icon><ctl:LineIcon Icon="square-terminal" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Terminal.NewWith}" Command="{Binding NewTerminalWithCommand}"><MenuItem.Icon><ctl:LineIcon Icon="terminal" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.ShowTerminal}" Command="{Binding ShowPanelCommand}" CommandParameter="terminal" InputGesture="Ctrl+OemTilde"><MenuItem.Icon><ctl:LineIcon Icon="panel-bottom" /></MenuItem.Icon></MenuItem>
+          <Separator />
+          <MenuItem Header="{DynamicResource S.Tasks.Run}" Command="{Binding RunTaskCommand}"><MenuItem.Icon><ctl:LineIcon Icon="list-checks" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Tasks.Build}" Command="{Binding RunGroupTaskCommand}" CommandParameter="build" InputGesture="Ctrl+Shift+B"><MenuItem.Icon><ctl:LineIcon Icon="wrench" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Tasks.RunDefault}" Command="{Binding RunGroupTaskCommand}" CommandParameter="run" InputGesture="F5"><MenuItem.Icon><ctl:LineIcon Icon="play" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Tasks.Stop}" Command="{Binding StopTasksCommand}" InputGesture="Shift+F5"><MenuItem.Icon><ctl:LineIcon Icon="square" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Tasks.RunFile}" Command="{Binding RunActiveFileCommand}"><MenuItem.Icon><ctl:LineIcon Icon="circle-play" /></MenuItem.Icon></MenuItem>
+          <Separator />
+          <MenuItem Header="{DynamicResource S.Tasks.Configure}" Command="{Binding ConfigureTasksCommand}"><MenuItem.Icon><ctl:LineIcon Icon="settings" /></MenuItem.Icon></MenuItem>
+        </MenuItem>
+
+        <MenuItem x:Name="EncodingMenu" Header="{DynamicResource S.Menu.Encoding}" SubmenuOpened="EncodingMenuOpened">
+          <Separator />
+        </MenuItem>
+
+        <MenuItem Header="{DynamicResource S.Menu.Tools}">
+          <MenuItem Header="{DynamicResource S.Menu.Settings}" Command="{Binding OpenSettingsCommand}"><MenuItem.Icon><ctl:LineIcon Icon="settings" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.RevealFile}" Command="{Binding RevealActiveCommand}"><MenuItem.Icon><ctl:LineIcon Icon="folder-search" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.CopyPath}" Command="{Binding CopyPathCommand}"><MenuItem.Icon><ctl:LineIcon Icon="clipboard-copy" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.Snippets}" Command="{Binding OpenUserSnippetsCommand}"><MenuItem.Icon><ctl:LineIcon Icon="wand-sparkles" /></MenuItem.Icon></MenuItem>
+          <Separator />
+          <MenuItem Header="{DynamicResource S.Menu.Web}">
+            <MenuItem.Icon><ctl:LineIcon Icon="globe" /></MenuItem.Icon>
+            <MenuItem Header="{DynamicResource S.Web.NewBootstrap}" Command="{Binding NewBootstrapProjectCommand}"><MenuItem.Icon><ctl:LineIcon Icon="layout-template" /></MenuItem.Icon></MenuItem>
+            <MenuItem Header="{DynamicResource S.Web.Host}" Command="{Binding SetPreviewHostCommand}"><MenuItem.Icon><ctl:LineIcon Icon="server" /></MenuItem.Icon></MenuItem>
+          </MenuItem>
+          <MenuItem Header="Godot">
+            <MenuItem.Icon><ctl:LineIcon Icon="gamepad-2" /></MenuItem.Icon>
+            <MenuItem Header="{DynamicResource S.Godot.Open}" Command="{Binding OpenInGodotCommand}"><MenuItem.Icon><ctl:LineIcon Icon="external-link" /></MenuItem.Icon></MenuItem>
+            <MenuItem Header="{DynamicResource S.Godot.Run}" Command="{Binding RunGodotProjectCommand}"><MenuItem.Icon><ctl:LineIcon Icon="play" /></MenuItem.Icon></MenuItem>
+            <MenuItem Header="{DynamicResource S.Godot.SetupMenu}" Command="{Binding GodotSetupCommand}"><MenuItem.Icon><ctl:LineIcon Icon="circle-help" /></MenuItem.Icon></MenuItem>
+          </MenuItem>
+          <MenuItem Header="Unity">
+            <MenuItem.Icon><ctl:LineIcon Icon="box" /></MenuItem.Icon>
+            <MenuItem Header="{DynamicResource S.Unity.Follow}" Command="{Binding FollowUnityLogCommand}"><MenuItem.Icon><ctl:LineIcon Icon="scroll-text" /></MenuItem.Icon></MenuItem>
+          </MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.LanguageServers}">
+            <MenuItem.Icon><ctl:LineIcon Icon="server-cog" /></MenuItem.Icon>
+            <MenuItem Header="{DynamicResource S.Lsp.Restart}" Command="{Binding RestartLanguageServersCommand}"><MenuItem.Icon><ctl:LineIcon Icon="rotate-cw" /></MenuItem.Icon></MenuItem>
+            <MenuItem Header="{DynamicResource S.Lsp.Log}" Command="{Binding ShowServerLogCommand}"><MenuItem.Icon><ctl:LineIcon Icon="scroll-text" /></MenuItem.Icon></MenuItem>
+          </MenuItem>
+        </MenuItem>
+
+        <MenuItem Header="{DynamicResource S.Menu.Help}">
+          <MenuItem Header="{DynamicResource S.Menu.Repository}" Command="{Binding OpenRepositoryCommand}"><MenuItem.Icon><ctl:LineIcon Icon="git-branch" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.Releases}" Command="{Binding OpenReleasesCommand}"><MenuItem.Icon><ctl:LineIcon Icon="download" /></MenuItem.Icon></MenuItem>
+          <Separator />
+          <MenuItem Header="{DynamicResource S.Menu.LogsFolder}" Command="{Binding OpenLogsFolderCommand}"><MenuItem.Icon><ctl:LineIcon Icon="scroll-text" /></MenuItem.Icon></MenuItem>
+          <MenuItem Header="{DynamicResource S.Menu.CopyDiagnostics}" Command="{Binding CopyDiagnosticsCommand}"><MenuItem.Icon><ctl:LineIcon Icon="clipboard-copy" /></MenuItem.Icon></MenuItem>
+          <Separator />
+          <MenuItem Header="{DynamicResource S.Menu.About}" Command="{Binding OpenAboutCommand}"><MenuItem.Icon><ctl:LineIcon Icon="info" /></MenuItem.Icon></MenuItem>
+        </MenuItem>
+      </Menu>
+    </Border>
+
+    <!-- ===================================================== Status bar -->
+    <Border DockPanel.Dock="Bottom" Height="22" Background="{DynamicResource B.BgWindow}" BorderBrush="{DynamicResource B.Border}" BorderThickness="0,1,0,0">
+      <DockPanel Margin="4,0">
+        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="2">
+          <Button Classes="status" Command="{Binding ShowSidebarCommand}" CommandParameter="explorer" ToolTip.Tip="{DynamicResource S.Tip.Explorer}"
+                  IsVisible="{Binding Explorer.HasRoot}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <ctl:LineIcon Icon="folder" Size="12" />
+              <TextBlock Text="{Binding Explorer.RootName}" />
+            </StackPanel>
+          </Button>
+          <Button Classes="status" Command="{Binding ShowPanelCommand}" CommandParameter="problems" ToolTip.Tip="{DynamicResource S.Panel.Problems}">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <ctl:LineIcon Icon="circle-x" Size="12" />
+              <TextBlock Text="{Binding Panel.ErrorCount}" />
+              <ctl:LineIcon Icon="triangle-alert" Size="12" Margin="4,0,0,0" />
+              <TextBlock Text="{Binding Panel.WarningCount}" />
+            </StackPanel>
+          </Button>
+          <Button Classes="status" Command="{Binding StopTasksCommand}" IsVisible="{Binding Tasks.IsRunning}" ToolTip.Tip="{DynamicResource S.Tasks.Stop}">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <ctl:LineIcon Icon="refresh-cw" Size="12" />
+              <TextBlock Text="{DynamicResource S.Tasks.Running}" />
+            </StackPanel>
+          </Button>
+          <Button Classes="status" Command="{Binding OpenAboutCommand}" IsVisible="{Binding UpdateAvailable}" ToolTip.Tip="{DynamicResource S.Update.Title}">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <ctl:LineIcon Icon="download" Size="12" Foreground="{DynamicResource B.AccentText}" />
+              <TextBlock Text="{Binding UpdateVersion}" />
+            </StackPanel>
+          </Button>
+          <StackPanel Orientation="Horizontal" Spacing="5" Margin="8,0,0,0" IsVisible="{Binding HasNotice}" ctl:Motion.Enter="Below">
+            <ctl:LineIcon Icon="info" Size="12" Foreground="{DynamicResource B.AccentText}" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding Notice}" FontSize="11.5" VerticalAlignment="Center" />
+          </StackPanel>
+          <Border Classes="pill warning statuspill" IsVisible="{Binding IsLargeFile}" Margin="6,0,0,0" ToolTip.Tip="{DynamicResource S.Status.LargeTip}">
+            <TextBlock Text="{DynamicResource S.Status.Large}" />
+          </Border>
+        </StackPanel>
+
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="2" HorizontalAlignment="Right" IsVisible="{Binding HasEditor}">
+          <Button Classes="status" Command="{Binding GoToLineCommand}" ToolTip.Tip="{DynamicResource S.Tip.GoToLine}">
+            <TextBlock Text="{Binding CaretText}" />
+          </Button>
+          <TextBlock Text="{Binding SelectionText}" VerticalAlignment="Center" Classes="muted" FontSize="11.5" Margin="0,0,4,0" />
+          <Button Classes="status" Click="IndentClick" ToolTip.Tip="{DynamicResource S.Tip.Indent}">
+            <TextBlock Text="{Binding IndentText}" />
+          </Button>
+          <Button Classes="status" Click="EncodingClick" ToolTip.Tip="{DynamicResource S.Tip.Encoding}">
+            <TextBlock Text="{Binding EncodingText}" />
+          </Button>
+          <Button Classes="status" Click="LineEndingClick" ToolTip.Tip="{DynamicResource S.Tip.LineEnding}">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <ctl:LineIcon Icon="triangle-alert" Size="12" Foreground="{DynamicResource B.WarningText}" IsVisible="{Binding HasMixedLineEndings}" />
+              <TextBlock Text="{Binding LineEndingText}" />
+            </StackPanel>
+          </Button>
+          <Button Classes="status" Click="LanguageClick" ToolTip.Tip="{DynamicResource S.Tip.Language}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <ctl:LineIcon Icon="braces" Size="12" />
+              <TextBlock Text="{Binding LanguageText}" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+        <Panel />
+      </DockPanel>
+    </Border>
+
+    <!-- ===================================================== Activity bar, side bar, editors -->
+    <Grid x:Name="Columns" ColumnDefinitions="48,260,Auto,*">
+
+      <Border Grid.Column="0" Background="{DynamicResource B.BgRail}" BorderBrush="{DynamicResource B.Border}" BorderThickness="0,0,1,0">
+        <DockPanel Margin="0,8">
+          <StackPanel DockPanel.Dock="Bottom" Spacing="4" HorizontalAlignment="Center">
+            <!-- Separator between the panel switches and the settings -->
+            <Border Height="1" Width="28" Margin="0,4,0,6" HorizontalAlignment="Center" Background="{DynamicResource B.Border}" />
+            <Button Classes="activity" Command="{Binding OpenSettingsCommand}" ToolTip.Tip="{DynamicResource S.Menu.Settings}">
+              <ctl:LineIcon Icon="settings" Size="22" />
+            </Button>
+            <Button Classes="activity" Command="{Binding OpenAboutCommand}" ToolTip.Tip="{DynamicResource S.Menu.About}">
+              <ctl:LineIcon Icon="info" Size="22" />
+            </Button>
+          </StackPanel>
+          <StackPanel Spacing="4" HorizontalAlignment="Center">
+            <ToggleButton Classes="activity" IsVisible="{Binding ActivityExplorer}" IsChecked="{Binding ShowExplorerPanel, Mode=OneWay}" Command="{Binding ShowSidebarCommand}" CommandParameter="explorer" ToolTip.Tip="{DynamicResource S.Tip.Explorer}">
+              <ctl:LineIcon Icon="files" Size="22" />
+            </ToggleButton>
+            <ToggleButton Classes="activity" IsVisible="{Binding ActivityOutline}" IsChecked="{Binding ShowOutlinePanel, Mode=OneWay}" Command="{Binding ShowSidebarCommand}" CommandParameter="outline" ToolTip.Tip="{DynamicResource S.Outline.Title}">
+              <ctl:LineIcon Icon="list-tree" Size="22" />
+            </ToggleButton>
+            <ToggleButton Classes="activity" IsVisible="{Binding ActivitySearch}" IsChecked="{Binding SearchShown, Mode=OneWay}" Command="{Binding ToggleSearchCommand}" ToolTip.Tip="{DynamicResource S.Tip.Search}">
+              <ctl:LineIcon Icon="search" Size="22" />
+            </ToggleButton>
+            <ToggleButton Classes="activity" IsVisible="{Binding ActivityTerminal}" IsChecked="{Binding TerminalShown, Mode=OneWay}" Command="{Binding ShowPanelCommand}" CommandParameter="terminal" ToolTip.Tip="{DynamicResource S.Panel.Terminal}">
+              <ctl:LineIcon Icon="square-terminal" Size="22" />
+            </ToggleButton>
+            <ToggleButton Classes="activity" IsVisible="{Binding ActivityScm}" IsChecked="{Binding ShowScmPanel, Mode=OneWay}" Command="{Binding ShowSidebarCommand}" CommandParameter="scm" ToolTip.Tip="{DynamicResource S.Tip.Scm}">
+              <ctl:LineIcon Icon="git-branch" Size="22" />
+            </ToggleButton>
+            <ToggleButton Classes="activity" IsVisible="{Binding ActivityExtensions}" IsChecked="{Binding ShowExtensionsPanel, Mode=OneWay}" Command="{Binding ShowSidebarCommand}" CommandParameter="extensions" ToolTip.Tip="{DynamicResource S.Tip.Extensions}">
+              <ctl:LineIcon Icon="puzzle" Size="22" />
+            </ToggleButton>
+          </StackPanel>
+        </DockPanel>
+      </Border>
+
+      <!-- Side bar -->
+      <Border Grid.Column="1" x:Name="Sidebar" Background="{DynamicResource B.BgPanel}" ClipToBounds="True">
+        <Panel>
+          <!-- Explorer -->
+          <DockPanel IsVisible="{Binding ShowExplorerPanel}" ctl:Motion.Enter="Left">
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="14,10,6,4">
+              <TextBlock Classes="section" Text="{DynamicResource S.Explorer.Title}" VerticalAlignment="Center" />
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="0" IsVisible="{Binding Explorer.HasRoot}">
+                <Button Classes="icon small" Command="{Binding Explorer.NewFileCommand}" CommandParameter="{x:Null}" ToolTip.Tip="{DynamicResource S.Explorer.NewFile}"><ctl:LineIcon Icon="file-plus" Size="15" /></Button>
+                <Button Classes="icon small" Command="{Binding Explorer.NewFolderCommand}" CommandParameter="{x:Null}" ToolTip.Tip="{DynamicResource S.Explorer.NewFolder}"><ctl:LineIcon Icon="folder-plus" Size="15" /></Button>
+                <Button Classes="icon small" Command="{Binding Explorer.RevealActiveCommand}" ToolTip.Tip="{DynamicResource S.Explorer.RevealActive}"><ctl:LineIcon Icon="mouse-pointer-2" Size="15" /></Button>
+                <Button Classes="icon small" Command="{Binding Explorer.RefreshCommand}" ToolTip.Tip="{DynamicResource S.Explorer.Refresh}"><ctl:LineIcon Icon="refresh-cw" Size="15" /></Button>
+                <Button Classes="icon small" Command="{Binding Explorer.CollapseAllCommand}" ToolTip.Tip="{DynamicResource S.Explorer.CollapseAll}"><ctl:LineIcon Icon="list-collapse" Size="15" /></Button>
+              </StackPanel>
+            </Grid>
+
+            <!-- No folder yet -->
+            <StackPanel DockPanel.Dock="Top" Spacing="12" Margin="14,10,14,0" IsVisible="{Binding !Explorer.HasRoot}">
+              <Button Classes="primary" Command="{Binding OpenFolderPickCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <ctl:LineIcon Icon="folder-open" Size="15" />
+                  <TextBlock Text="{DynamicResource S.Menu.OpenFolder}" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+
+            <TreeView x:Name="FileTree" Classes="explorer" ItemsSource="{Binding Explorer.Roots}" SelectedItem="{Binding Explorer.Selected, Mode=TwoWay}"
+                      IsVisible="{Binding Explorer.HasRoot}" Tapped="TreeTapped" KeyDown="TreeKeyDown">
+              <TreeView.Styles>
+                <Style Selector="TreeViewItem" x:DataType="vm:FileNode">
+                  <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+                </Style>
+              </TreeView.Styles>
+              <TreeView.ItemTemplate>
+                <TreeDataTemplate DataType="vm:FileNode" ItemsSource="{Binding Children}">
+                  <StackPanel Orientation="Horizontal" Spacing="7" Background="Transparent">
+                    <StackPanel.ContextMenu>
+                      <ContextMenu>
+                        <MenuItem Header="{DynamicResource S.Explorer.Open}" Command="{Binding Owner.OpenCommand}" CommandParameter="{Binding}"><MenuItem.Icon><ctl:LineIcon Icon="file" /></MenuItem.Icon></MenuItem>
+                        <MenuItem Header="{DynamicResource S.Explorer.OpenToSide}" Command="{Binding Owner.OpenToSideCommand}" CommandParameter="{Binding}" IsVisible="{Binding !IsDirectory}"><MenuItem.Icon><ctl:LineIcon Icon="columns-2" /></MenuItem.Icon></MenuItem>
+                        <Separator />
+                        <MenuItem Header="{DynamicResource S.Explorer.NewFile}" Command="{Binding Owner.NewFileCommand}" CommandParameter="{Binding}"><MenuItem.Icon><ctl:LineIcon Icon="file-plus" /></MenuItem.Icon></MenuItem>
+                        <MenuItem Header="{DynamicResource S.Explorer.NewFolder}" Command="{Binding Owner.NewFolderCommand}" CommandParameter="{Binding}"><MenuItem.Icon><ctl:LineIcon Icon="folder-plus" /></MenuItem.Icon></MenuItem>
+                        <Separator />
+                        <MenuItem Header="{DynamicResource S.Explorer.Rename}" Command="{Binding Owner.RenameCommand}" CommandParameter="{Binding}" InputGesture="F2"><MenuItem.Icon><ctl:LineIcon Icon="pencil" /></MenuItem.Icon></MenuItem>
+                        <MenuItem Header="{DynamicResource S.Explorer.Delete}" Classes="danger" Command="{Binding Owner.DeleteCommand}" CommandParameter="{Binding}" InputGesture="Delete"><MenuItem.Icon><ctl:LineIcon Icon="trash-2" /></MenuItem.Icon></MenuItem>
+                        <Separator />
+                        <MenuItem Header="{DynamicResource S.Explorer.CopyPath}" Command="{Binding Owner.CopyPathCommand}" CommandParameter="{Binding}"><MenuItem.Icon><ctl:LineIcon Icon="clipboard-copy" /></MenuItem.Icon></MenuItem>
+                        <MenuItem Header="{DynamicResource S.Explorer.CopyRelative}" Command="{Binding Owner.CopyRelativePathCommand}" CommandParameter="{Binding}"><MenuItem.Icon><ctl:LineIcon Icon="clipboard" /></MenuItem.Icon></MenuItem>
+                        <MenuItem Header="{DynamicResource S.Explorer.Reveal}" Command="{Binding Owner.RevealInShellCommand}" CommandParameter="{Binding}"><MenuItem.Icon><ctl:LineIcon Icon="folder-search" /></MenuItem.Icon></MenuItem>
+                      </ContextMenu>
+                    </StackPanel.ContextMenu>
+                    <ctl:LineIcon Icon="{Binding Icon}" Size="15" Foreground="{DynamicResource B.TextSecondary}" />
+                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                               Classes.gitmod="{Binding IsGitModified}" Classes.gitadd="{Binding IsGitAdded}" Classes.gitdel="{Binding IsGitDeleted}" Classes.gitconflict="{Binding IsGitConflict}" />
+                    <TextBlock Text="{Binding GitLetter}" Classes="gitletter" Classes.added="{Binding IsGitAdded}" Classes.deleted="{Binding IsGitDeleted}" Classes.conflict="{Binding IsGitConflict}"
+                               VerticalAlignment="Center" IsVisible="{Binding GitLetter, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  </StackPanel>
+                </TreeDataTemplate>
+              </TreeView.ItemTemplate>
+            </TreeView>
+          </DockPanel>
+
+          <!-- Source control (Git) -->
+          <DockPanel IsVisible="{Binding ShowScmPanel}" ctl:Motion.Enter="Left">
+            <DockPanel DockPanel.Dock="Top" Margin="14,10,8,6">
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" IsVisible="{Binding Scm.HasRepo}">
+                <Button Classes="icon small" Command="{Binding Scm.PullCommand}" ToolTip.Tip="{DynamicResource S.Git.Pull}"><ctl:LineIcon Icon="arrow-down-to-line" Size="15" /></Button>
+                <Button Classes="icon small" Command="{Binding Scm.PushCommand}" ToolTip.Tip="{DynamicResource S.Git.Push}"><ctl:LineIcon Icon="arrow-up-from-line" Size="15" /></Button>
+                <Button Classes="icon small" Command="{Binding Scm.RefreshCommand}" ToolTip.Tip="{DynamicResource S.Git.Refresh}"><ctl:LineIcon Icon="refresh-cw" Size="15" /></Button>
+              </StackPanel>
+              <TextBlock Classes="section" Text="{DynamicResource S.Scm.Title}" VerticalAlignment="Center" />
+            </DockPanel>
+
+            <!-- No repository / git missing -->
+            <StackPanel DockPanel.Dock="Top" Margin="14,0,14,0" Spacing="8" IsVisible="{Binding Scm.NoRepo}">
+              <ctl:HintText Text="{DynamicResource S.Git.NoRepo}" />
+              <ctl:HintText Text="{DynamicResource S.Git.Missing}" IsVisible="{Binding Scm.GitMissing}" />
+            </StackPanel>
+
+            <!-- Branch + commit -->
+            <StackPanel DockPanel.Dock="Top" Margin="14,0,14,8" Spacing="8" IsVisible="{Binding Scm.HasRepo}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <ctl:LineIcon Icon="git-branch" Size="14" Foreground="{DynamicResource B.AccentText}" />
+                <TextBlock Text="{Binding Scm.Branch}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <TextBlock Classes="muted small" Text="{Binding Scm.SyncText}" VerticalAlignment="Center" />
+              </StackPanel>
+              <TextBox Text="{Binding Scm.CommitMessage}" PlaceholderText="{DynamicResource S.Git.Message}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="54" MaxHeight="140" />
+              <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding Scm.CommitCommand}" IsEnabled="{Binding !Scm.IsBusy}">
+                <StackPanel Orientation="Horizontal" Spacing="6"><ctl:LineIcon Icon="check" Size="14" /><TextBlock Text="{DynamicResource S.Git.Commit}" /></StackPanel>
+              </Button>
+            </StackPanel>
+
+            <ScrollViewer IsVisible="{Binding Scm.HasRepo}">
+              <StackPanel Margin="6,0,6,10" Spacing="2">
+                <!-- Staged -->
+                <DockPanel Margin="8,4,2,2" IsVisible="{Binding Scm.HasStaged}">
+                  <Button DockPanel.Dock="Right" Classes="icon small" Command="{Binding Scm.UnstageAllCommand}" ToolTip.Tip="{DynamicResource S.Git.UnstageAll}"><ctl:LineIcon Icon="minus" Size="14" /></Button>
+                  <TextBlock Classes="section" Text="{DynamicResource S.Git.StagedTitle}" VerticalAlignment="Center" />
+                </DockPanel>
+                <ItemsControl ItemsSource="{Binding Scm.Staged}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="vm:ScmItem">
+                      <Border Classes="scmrow" Padding="8,3" Background="Transparent" DoubleTapped="ScmOpen">
+                        <DockPanel>
+                          <TextBlock DockPanel.Dock="Right" Text="{Binding Letter}" Classes="gitletter" Classes.added="{Binding IsAdded}" Classes.deleted="{Binding IsDeleted}" Classes.conflict="{Binding IsConflict}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Classes="scmactions">
+                            <Button Classes="icon small" Command="{Binding $parent[ItemsControl].((vm:MainWindowViewModel)DataContext).Scm.DiffCommand}" CommandParameter="{Binding}" ToolTip.Tip="{DynamicResource S.Git.Diff}"><ctl:LineIcon Icon="diff" Size="13" /></Button>
+                            <Button Classes="icon small" Command="{Binding $parent[ItemsControl].((vm:MainWindowViewModel)DataContext).Scm.UnstageCommand}" CommandParameter="{Binding}" ToolTip.Tip="{DynamicResource S.Git.Unstage}"><ctl:LineIcon Icon="minus" Size="13" /></Button>
+                          </StackPanel>
+                          <ctl:LineIcon Icon="{Binding Icon}" Size="14" Margin="0,0,6,0" Foreground="{DynamicResource B.TextSecondary}" />
+                          <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding File.RelativePath}" />
+                          <TextBlock Classes="muted small" Text="{Binding Folder}" Margin="6,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        </DockPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Changes -->
+                <DockPanel Margin="8,8,2,2">
+                  <Button DockPanel.Dock="Right" Classes="icon small" Command="{Binding Scm.StageAllCommand}" ToolTip.Tip="{DynamicResource S.Git.StageAll}"><ctl:LineIcon Icon="plus" Size="14" /></Button>
+                  <TextBlock Classes="section" Text="{DynamicResource S.Git.ChangesTitle}" VerticalAlignment="Center" />
+                </DockPanel>
+                <TextBlock Classes="muted" Margin="8,2" Text="{DynamicResource S.Git.Clean}" IsVisible="{Binding Scm.IsClean}" />
+                <ItemsControl ItemsSource="{Binding Scm.Changes}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="vm:ScmItem">
+                      <Border Classes="scmrow" Padding="8,3" Background="Transparent" DoubleTapped="ScmOpen">
+                        <DockPanel>
+                          <TextBlock DockPanel.Dock="Right" Text="{Binding Letter}" Classes="gitletter" Classes.added="{Binding IsAdded}" Classes.deleted="{Binding IsDeleted}" Classes.conflict="{Binding IsConflict}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Classes="scmactions">
+                            <Button Classes="icon small" Command="{Binding $parent[ItemsControl].((vm:MainWindowViewModel)DataContext).Scm.DiffCommand}" CommandParameter="{Binding}" ToolTip.Tip="{DynamicResource S.Git.Diff}"><ctl:LineIcon Icon="diff" Size="13" /></Button>
+                            <Button Classes="icon small" Command="{Binding $parent[ItemsControl].((vm:MainWindowViewModel)DataContext).Scm.DiscardCommand}" CommandParameter="{Binding}" ToolTip.Tip="{DynamicResource S.Git.Discard}"><ctl:LineIcon Icon="undo-2" Size="13" /></Button>
+                            <Button Classes="icon small" Command="{Binding $parent[ItemsControl].((vm:MainWindowViewModel)DataContext).Scm.StageCommand}" CommandParameter="{Binding}" ToolTip.Tip="{DynamicResource S.Git.Stage}"><ctl:LineIcon Icon="plus" Size="13" /></Button>
+                          </StackPanel>
+                          <ctl:LineIcon Icon="{Binding Icon}" Size="14" Margin="0,0,6,0" Foreground="{DynamicResource B.TextSecondary}" />
+                          <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding File.RelativePath}" />
+                          <TextBlock Classes="muted small" Text="{Binding Folder}" Margin="6,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        </DockPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </ScrollViewer>
+          </DockPanel>
+
+          <!-- Outline -->
+          <DockPanel IsVisible="{Binding ShowOutlinePanel}" ctl:Motion.Enter="Left">
+            <StackPanel DockPanel.Dock="Top" Margin="14,10,14,6" Spacing="2">
+              <TextBlock Classes="section" Text="{DynamicResource S.Outline.Title}" />
+              <TextBlock Classes="muted small" Text="{Binding Outline.FileName}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <StackPanel DockPanel.Dock="Top" Margin="14,4,14,0" IsVisible="{Binding Outline.IsEmpty}">
+              <ctl:HintText Text="{DynamicResource S.Outline.Empty}" />
+            </StackPanel>
+            <ListBox Classes="plain outline" ItemsSource="{Binding Outline.Items}" Margin="4,0,4,8">
+              <ListBox.ItemTemplate>
+                <DataTemplate DataType="vm:OutlineItem">
+                  <Border Background="Transparent" Padding="{Binding Indent}" Tapped="OutlineTapped">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <ctl:LineIcon Icon="{Binding Icon}" Size="13" Foreground="{DynamicResource B.TextSecondary}" />
+                      <TextBlock Text="{Binding Name}" Classes.current="{Binding IsCurrent}" Classes="outlinename" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Classes="muted small" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </DockPanel>
+
+          <!-- Extensions (planned) -->
+          <StackPanel IsVisible="{Binding ShowExtensionsPanel}" Margin="14,10,14,0" Spacing="12" ctl:Motion.Enter="Left">
+            <TextBlock Classes="section" Text="{DynamicResource S.Ext.Title}" />
+            <Border Classes="card" Padding="14">
+              <StackPanel Spacing="8">
+                <ctl:LineIcon Icon="puzzle" Size="22" Foreground="{DynamicResource B.AccentText}" HorizontalAlignment="Left" />
+                <TextBlock Text="{DynamicResource S.Ext.Planned}" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Panel>
+      </Border>
+
+      <GridSplitter Grid.Column="2" x:Name="SidebarSplitter" Classes="panel" Width="4" ResizeDirection="Columns" />
+
+      <!-- Editors and bottom panel -->
+      <Grid Grid.Column="3" x:Name="Rows" RowDefinitions="*,Auto,0">
+        <Grid x:Name="GroupsHost" Grid.Row="0" Background="{DynamicResource B.BgContent}" />
+        <GridSplitter Grid.Row="1" x:Name="BottomSplitter" Classes="panel" Height="4" ResizeDirection="Rows" IsVisible="{Binding BottomPanelVisible}" />
+        <Border Grid.Row="2" x:Name="BottomPanel" Background="{DynamicResource B.BgPanel}" BorderBrush="{DynamicResource B.Border}" BorderThickness="0,1,0,0"
+                IsVisible="False">
+          <v:BottomPanelView />
+        </Border>
+      </Grid>
+    </Grid>
+  </DockPanel>
+</Window>

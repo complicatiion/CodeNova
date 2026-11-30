@@ -1,0 +1,125 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:CodeNova.App.ViewModels"
+             xmlns:svc="using:CodeNova.App.Services"
+             xmlns:v="using:CodeNova.App.Views"
+             xmlns:ctl="using:CodeNova.App.Controls"
+             x:Class="CodeNova.App.Views.BottomPanelView"
+             x:DataType="vm:MainWindowViewModel">
+
+  <DockPanel>
+    <!-- Tab strip -->
+    <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource B.Border}" BorderThickness="0,0,0,1" Padding="6,0">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="0" VerticalAlignment="Center">
+          <!-- Terminal actions -->
+          <StackPanel Orientation="Horizontal" IsVisible="{Binding Panel.IsTerminal}">
+            <ComboBox ItemsSource="{Binding Panel.Terminals}" SelectedItem="{Binding Panel.ActiveTerminal}" MinWidth="170" Height="26" Margin="0,0,6,0"
+                      IsVisible="{Binding Panel.HasTerminal}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate DataType="vm:TerminalSessionViewModel">
+                  <TextBlock Text="{Binding Name}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <Button Classes="icon small" Command="{Binding NewTerminalCommand}" ToolTip.Tip="{DynamicResource S.Terminal.New}"><ctl:LineIcon Icon="plus" Size="15" /></Button>
+            <Button Classes="icon small" Command="{Binding NewTerminalWithCommand}" ToolTip.Tip="{DynamicResource S.Terminal.NewWith}"><ctl:LineIcon Icon="chevron-down" Size="15" /></Button>
+            <Button Classes="icon small" Command="{Binding Panel.RestartTerminalCommand}" ToolTip.Tip="{DynamicResource S.Terminal.Restart}" IsEnabled="{Binding Panel.HasTerminal}"><ctl:LineIcon Icon="rotate-cw" Size="15" /></Button>
+            <Button Classes="icon small" Command="{Binding Panel.KillTerminalCommand}" CommandParameter="{x:Null}" ToolTip.Tip="{DynamicResource S.Terminal.Kill}" IsEnabled="{Binding Panel.HasTerminal}"><ctl:LineIcon Icon="trash-2" Size="15" /></Button>
+          </StackPanel>
+          <!-- Output actions -->
+          <StackPanel Orientation="Horizontal" IsVisible="{Binding Panel.IsOutput}">
+            <ComboBox ItemsSource="{Binding Panel.Channels}" SelectedItem="{Binding Panel.SelectedChannel}" MinWidth="200" Height="26" Margin="0,0,6,0">
+              <ComboBox.ItemTemplate>
+                <DataTemplate DataType="svc:OutputChannel">
+                  <TextBlock Text="{Binding Name}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <ToggleButton Classes="icon small" IsChecked="{Binding Panel.FollowOutput}" ToolTip.Tip="{DynamicResource S.Output.Follow}"><ctl:LineIcon Icon="arrow-down-to-line" Size="15" /></ToggleButton>
+            <Button Classes="icon small" Command="{Binding StopTasksCommand}" IsVisible="{Binding Tasks.IsRunning}" ToolTip.Tip="{DynamicResource S.Tasks.Stop}"><ctl:LineIcon Icon="square" Size="15" Foreground="{DynamicResource B.DangerText}" /></Button>
+            <Button Classes="icon small" Command="{Binding Panel.ClearOutputCommand}" ToolTip.Tip="{DynamicResource S.Output.Clear}"><ctl:LineIcon Icon="eraser" Size="15" /></Button>
+          </StackPanel>
+          <!-- Problems filter -->
+          <TextBox Classes="search" Width="220" Height="26" Text="{Binding Panel.ProblemsFilter}" PlaceholderText="{DynamicResource S.Problems.Filter}"
+                   IsVisible="{Binding Panel.IsProblems}" Margin="0,0,6,0" />
+          <Button Classes="icon small" Command="{Binding ToggleBottomPanelCommand}" ToolTip.Tip="{DynamicResource S.Panel.Hide}" Margin="4,0,0,0"><ctl:LineIcon Icon="chevron-down" Size="15" /></Button>
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" Spacing="2">
+          <ToggleButton Classes="paneltab" IsChecked="{Binding Panel.IsSearch, Mode=OneWay}" Command="{Binding ShowPanelCommand}" CommandParameter="search">
+            <StackPanel Orientation="Horizontal" Spacing="6"><ctl:LineIcon Icon="text-search" Size="13" /><TextBlock Text="{DynamicResource S.Panel.Search}" /></StackPanel>
+          </ToggleButton>
+          <ToggleButton Classes="paneltab" IsChecked="{Binding Panel.IsProblems, Mode=OneWay}" Command="{Binding ShowPanelCommand}" CommandParameter="problems">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <ctl:LineIcon Icon="circle-alert" Size="13" />
+              <TextBlock Text="{DynamicResource S.Panel.Problems}" />
+              <Border Classes="pill" IsVisible="{Binding Panel.HasErrors}" Padding="5,0"><TextBlock Text="{Binding Panel.ErrorCount}" Foreground="{DynamicResource B.DangerText}" /></Border>
+              <Border Classes="pill warning" IsVisible="{Binding Panel.HasWarnings}" Padding="5,0"><TextBlock Text="{Binding Panel.WarningCount}" /></Border>
+            </StackPanel>
+          </ToggleButton>
+          <ToggleButton Classes="paneltab" IsChecked="{Binding Panel.IsOutput, Mode=OneWay}" Command="{Binding ShowPanelCommand}" CommandParameter="output">
+            <StackPanel Orientation="Horizontal" Spacing="6"><ctl:LineIcon Icon="scroll-text" Size="13" /><TextBlock Text="{DynamicResource S.Panel.Output}" /></StackPanel>
+          </ToggleButton>
+          <ToggleButton Classes="paneltab" IsChecked="{Binding Panel.IsTerminal, Mode=OneWay}" Command="{Binding ShowPanelCommand}" CommandParameter="terminal">
+            <StackPanel Orientation="Horizontal" Spacing="6"><ctl:LineIcon Icon="square-terminal" Size="13" /><TextBlock Text="{DynamicResource S.Panel.Terminal}" /></StackPanel>
+          </ToggleButton>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <Panel>
+      <Panel IsVisible="{Binding Panel.IsSearch}" ctl:Motion.Enter="Below">
+        <v:SearchPanelView DataContext="{Binding Search}" />
+      </Panel>
+
+      <!-- Problems -->
+      <Panel IsVisible="{Binding Panel.IsProblems}" ctl:Motion.Enter="Below">
+        <TextBlock Classes="muted" Text="{DynamicResource S.Problems.None}" Margin="14,10" IsVisible="{Binding !Panel.HasProblems}" />
+        <ListBox x:Name="ProblemList" Classes="plain problems" ItemsSource="{Binding Panel.ProblemItems}" DoubleTapped="ProblemOpen" KeyDown="ProblemKey">
+          <ListBox.ItemTemplate>
+            <DataTemplate DataType="svc:ProblemItem">
+              <DockPanel>
+                <Panel DockPanel.Dock="Left" Width="22">
+                  <ctl:LineIcon Icon="circle-x" Size="14" Foreground="{DynamicResource B.DangerText}" IsVisible="{Binding IsError}" />
+                  <ctl:LineIcon Icon="triangle-alert" Size="14" Foreground="{DynamicResource B.WarningText}" IsVisible="{Binding IsWarning}" />
+                  <ctl:LineIcon Icon="info" Size="14" Foreground="{DynamicResource B.AccentText}" IsVisible="{Binding IsInfo}" />
+                </Panel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0">
+                  <TextBlock Classes="muted small" Text="{Binding Source}" VerticalAlignment="Center" />
+                  <TextBlock Classes="muted small" Text="{Binding FileName}" VerticalAlignment="Center" ToolTip.Tip="{Binding Path}" />
+                  <TextBlock Classes="muted small mono" Text="{Binding Position}" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock Text="{Binding Message}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip.Tip="{Binding Message}" />
+              </DockPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Panel>
+
+      <!-- Output -->
+      <ListBox x:Name="OutputList" Classes="plain output" IsVisible="{Binding Panel.IsOutput}" ctl:Motion.Enter="Below" ItemsSource="{Binding Panel.SelectedChannel.Lines}"
+               DoubleTapped="OutputOpen" KeyDown="OutputKey">
+        <ListBox.ItemTemplate>
+          <DataTemplate DataType="svc:OutputLine">
+            <Panel>
+              <TextBlock Classes="mono" FontSize="12" Text="{Binding Text}" TextWrapping="NoWrap" IsVisible="{Binding !HasLocation}" />
+              <TextBlock Classes="mono link" FontSize="12" Text="{Binding Text}" TextWrapping="NoWrap" IsVisible="{Binding HasLocation}"
+                         ToolTip.Tip="{DynamicResource S.Output.OpenTip}" Tapped="OutputLinkTapped" />
+            </Panel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+
+      <!-- Terminal -->
+      <Panel IsVisible="{Binding Panel.IsTerminal}" ctl:Motion.Enter="Below">
+        <ctl:TerminalView x:Name="Term" Emulator="{Binding Panel.ActiveTerminal.Emulator}" Margin="8,4,0,0" Focusable="True" />
+        <StackPanel IsVisible="{Binding !Panel.HasTerminal}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
+          <Button Classes="primary" Command="{Binding NewTerminalCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8"><ctl:LineIcon Icon="square-terminal" Size="15" /><TextBlock Text="{DynamicResource S.Terminal.New}" /></StackPanel>
+          </Button>
+        </StackPanel>
+      </Panel>
+    </Panel>
+  </DockPanel>
+</UserControl>

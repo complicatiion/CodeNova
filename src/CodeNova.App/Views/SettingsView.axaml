@@ -1,0 +1,680 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:CodeNova.App.ViewModels"
+             xmlns:svc="using:CodeNova.App.Services"
+             xmlns:ctl="using:CodeNova.App.Controls"
+             x:Class="CodeNova.App.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+
+  <ScrollViewer Background="{DynamicResource B.BgContent}">
+    <StackPanel Classes="settingspage">
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <ctl:LineIcon Icon="settings" Size="24" Foreground="{DynamicResource B.AccentText}" />
+        <TextBlock Classes="h1" Text="{DynamicResource S.Tab.Settings}" VerticalAlignment="Center" />
+      </StackPanel>
+
+      <!-- ===================== Quick settings (the most wanted switches) -->
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <ctl:LineIcon Icon="zap" Size="18" Foreground="{DynamicResource B.AccentText}" />
+            <TextBlock Classes="cardtitle" Text="{DynamicResource S.Quick.Title}" />
+          </StackPanel>
+          <ctl:HintText Text="{DynamicResource S.Quick.Hint}" />
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Settings.Theme}" />
+            </StackPanel>
+            <ComboBox Grid.Column="1" ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Settings.Language}" />
+            </StackPanel>
+            <ComboBox Grid.Column="1" ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate DataType="vm:Choice">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <ctl:FlagIcon Code="{Binding Value}" />
+                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Settings.ShowHints}" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding ShowHints}" OnContent="" OffContent="" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Settings.Animations}" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding Animations}" OnContent="" OffContent="" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Settings.WordWrap}" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding WordWrap}" OnContent="" OffContent="" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Settings.Breadcrumbs}" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding Breadcrumbs}" OnContent="" OffContent="" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Settings.OverviewRuler}" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding OverviewRuler}" OnContent="" OffContent="" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Settings.AutoCompletion}" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoCompletion}" OnContent="" OffContent="" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Settings.HotExit}" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding HotExit}" OnContent="" OffContent="" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- ===================== Appearance -->
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <ctl:LineIcon Icon="palette" Size="18" Foreground="{DynamicResource B.AccentText}" />
+            <TextBlock Classes="cardtitle" Text="{DynamicResource S.Settings.Appearance}" />
+          </StackPanel>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <TextBlock Text="{DynamicResource S.Settings.Language}" />
+            <ComboBox Grid.Column="1" ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate DataType="vm:Choice">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <ctl:FlagIcon Code="{Binding Value}" />
+                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <TextBlock Text="{DynamicResource S.Settings.Theme}" />
+            <ComboBox Grid.Column="1" ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Settings.Animations}" />
+              <ctl:HintText Text="{DynamicResource S.Settings.AnimationsHint}" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding Animations}" OnContent="" OffContent="" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto" IsVisible="{Binding TransparencySupported}">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Settings.Transparency}" />
+              <ctl:HintText Text="{DynamicResource S.Settings.TransparencyHint}" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding Transparency}" OnContent="" OffContent="" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Settings.ShowHints}" />
+              <ctl:HintText Text="{DynamicResource S.Settings.ShowHintsHint}" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding ShowHints}" OnContent="" OffContent="" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Settings.Accent}" />
+              <ctl:HintText Text="{DynamicResource S.Settings.AccentHint}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" IsEnabled="{Binding !SystemAccent}">
+              <ColorPicker Color="{Binding AccentColor, Mode=TwoWay}" IsAlphaEnabled="False" IsAlphaVisible="False"
+                           ToolTip.Tip="{Binding AccentHex}" VerticalAlignment="Center" />
+              <ItemsControl ItemsSource="{Binding Accents}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="6" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="vm:AccentSwatch">
+                    <Button Classes="swatch" Classes.selected="{Binding IsSelected}" Background="{Binding Brush}" ToolTip.Tip="{Binding Hex}"
+                            Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).PickAccentCommand}" CommandParameter="{Binding}" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Settings.SystemAccent}" />
+              <ctl:HintText Text="{DynamicResource S.Settings.SystemAccentHint}" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding SystemAccent}" OnContent="" OffContent="" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- ===================== Activity bar -->
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <ctl:LineIcon Icon="layout-panel-left" Size="18" Foreground="{DynamicResource B.AccentText}" />
+            <TextBlock Classes="cardtitle" Text="{DynamicResource S.Activity.Title}" />
+          </StackPanel>
+          <ctl:HintText Text="{DynamicResource S.Activity.Hint}" />
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Tip.Explorer}" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding ActivityExplorer}" OnContent="" OffContent="" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Outline.Title}" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding ActivityOutline}" OnContent="" OffContent="" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Tip.Search}" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding ActivitySearch}" OnContent="" OffContent="" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Panel.Terminal}" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding ActivityTerminal}" OnContent="" OffContent="" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Tip.Scm}" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding ActivityScm}" OnContent="" OffContent="" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Tip.Extensions}" />
+              <ctl:HintText Text="{DynamicResource S.Activity.ExtensionsHint}" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding ActivityExtensions}" OnContent="" OffContent="" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- ===================== Editor -->
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <ctl:LineIcon Icon="code" Size="18" Foreground="{DynamicResource B.AccentText}" />
+              <TextBlock Classes="cardtitle" Text="{DynamicResource S.Settings.Editor}" />
+            </StackPanel>
+            <Button Grid.Column="1" Classes="action" Command="{Binding ResetEditorDefaultsCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="6"><ctl:LineIcon Icon="rotate-ccw" Size="14" /><TextBlock Text="{DynamicResource S.Settings.Reset}" /></StackPanel>
+            </Button>
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Settings.Font}" />
+              <ctl:HintText Text="{DynamicResource S.Settings.FontHint}" />
+            </StackPanel>
+            <TextBox Grid.Column="1" Classes="mono" Text="{Binding EditorFont}" ToolTip.Tip="{Binding EditorFont}" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <TextBlock Text="{DynamicResource S.Settings.FontSize}" />
+            <NumericUpDown Grid.Column="1" Minimum="6" Maximum="48" Increment="1" FormatString="0" Value="{Binding FontSize}" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <TextBlock Text="{DynamicResource S.Settings.TabSize}" />
+            <NumericUpDown Grid.Column="1" Minimum="1" Maximum="16" Increment="1" FormatString="0" Value="{Binding TabSize}" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <TextBlock Text="{DynamicResource S.Settings.InsertSpaces}" />
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding InsertSpaces}" OnContent="" OffContent="" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <TextBlock Text="{DynamicResource S.Settings.WordWrap}" />
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding WordWrap}" OnContent="" OffContent="" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <TextBlock Text="{DynamicResource S.Settings.LineNumbers}" />
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding ShowLineNumbers}" OnContent="" OffContent="" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <TextBlock Text="{DynamicResource S.Settings.CurrentLine}" />
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding HighlightCurrentLine}" OnContent="" OffContent="" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <TextBlock Text="{DynamicResource S.Settings.Whitespace}" />
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding ShowWhitespace}" OnContent="" OffContent="" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <TextBlock Text="{DynamicResource S.Settings.EndOfLine}" />
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding ShowEndOfLine}" OnContent="" OffContent="" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Settings.Swatches}" />
+              <ctl:HintText Text="{DynamicResource S.Settings.SwatchesHint}" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding ShowColorSwatches}" OnContent="" OffContent="" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <TextBlock Text="{DynamicResource S.Settings.Brackets}" />
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding BracketHighlight}" OnContent="" OffContent="" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <TextBlock Text="{DynamicResource S.Settings.Folding}" />
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding Folding}" OnContent="" OffContent="" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Settings.Breadcrumbs}" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding Breadcrumbs}" OnContent="" OffContent="" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Settings.OverviewRuler}" />
+              <ctl:HintText Text="{DynamicResource S.Settings.OverviewRulerHint}" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding OverviewRuler}" OnContent="" OffContent="" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- ===================== Files -->
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <ctl:LineIcon Icon="file-text" Size="18" Foreground="{DynamicResource B.AccentText}" />
+            <TextBlock Classes="cardtitle" Text="{DynamicResource S.Settings.Files}" />
+          </StackPanel>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Settings.DefaultEncoding}" />
+              <ctl:HintText Text="{DynamicResource S.Settings.DefaultEncodingHint}" />
+            </StackPanel>
+            <ComboBox Grid.Column="1" ItemsSource="{Binding Encodings}" SelectedItem="{Binding DefaultEncoding}" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <TextBlock Text="{DynamicResource S.Settings.DefaultEol}" />
+            <ComboBox Grid.Column="1" ItemsSource="{Binding LineEndingChoices}" SelectedItem="{Binding DefaultLineEnding}" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Settings.LargeFile}" />
+              <ctl:HintText Text="{DynamicResource S.Settings.LargeFileHint}" />
+            </StackPanel>
+            <NumericUpDown Grid.Column="1" Minimum="1" Maximum="700" Increment="10" FormatString="0" Value="{Binding LargeFileMb}" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <TextBlock Text="{DynamicResource S.Settings.TrimOnSave}" />
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding TrimOnSave}" OnContent="" OffContent="" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <TextBlock Text="{DynamicResource S.Settings.RestoreSession}" />
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding RestoreSession}" OnContent="" OffContent="" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Settings.HotExit}" />
+              <ctl:HintText Text="{DynamicResource S.Settings.HotExitHint}" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding HotExit}" OnContent="" OffContent="" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Settings.SingleInstance}" />
+              <ctl:HintText Text="{DynamicResource S.Settings.SingleInstanceHint}" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding SingleInstance}" OnContent="" OffContent="" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- ===================== Code intelligence -->
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <ctl:LineIcon Icon="sparkles" Size="18" Foreground="{DynamicResource B.AccentText}" />
+            <TextBlock Classes="cardtitle" Text="{DynamicResource S.Settings.Intelligence}" />
+          </StackPanel>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Settings.AutoCompletion}" />
+              <ctl:HintText Text="{DynamicResource S.Settings.AutoCompletionHint}" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoCompletion}" OnContent="" OffContent="" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Settings.WordCompletion}" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding WordCompletion}" OnContent="" OffContent="" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Settings.Emmet}" />
+              <ctl:HintText Text="{DynamicResource S.Settings.EmmetHint}" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding Emmet}" OnContent="" OffContent="" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Settings.AutoClose}" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoClosePairs}" OnContent="" OffContent="" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Settings.Snippets}" />
+              <ctl:HintText Text="{DynamicResource S.Settings.SnippetsHint}" />
+            </StackPanel>
+            <Button Classes="action" Grid.Column="1" Command="{Binding OpenSnippetsFolderCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="6"><ctl:LineIcon Icon="folder-open" Size="14" /><TextBlock Text="{DynamicResource S.Settings.OpenFolder}" /></StackPanel>
+            </Button>
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- ===================== Language servers -->
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <ctl:LineIcon Icon="server-cog" Size="18" Foreground="{DynamicResource B.AccentText}" />
+            <TextBlock Classes="cardtitle" Text="{DynamicResource S.Settings.Lsp}" />
+          </StackPanel>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Settings.LspEnabled}" />
+              <ctl:HintText Text="{DynamicResource S.Settings.LspEnabledHint}" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding LspEnabled}" OnContent="" OffContent="" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Settings.Diagnostics}" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding ShowDiagnostics}" OnContent="" OffContent="" />
+          </Grid>
+          <ItemsControl ItemsSource="{Binding Servers}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="svc:ServerStatus">
+                <Border BorderBrush="{DynamicResource B.Border}" BorderThickness="0,1,0,0" Padding="0,8,0,0">
+                  <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                      <Border Classes="pill success" IsVisible="{Binding IsRunning}"><TextBlock Text="{DynamicResource S.Lsp.Running}" /></Border>
+                      <Border Classes="pill warning" IsVisible="{Binding IsMissing}"><TextBlock Text="{DynamicResource S.Lsp.Missing}" /></Border>
+                      <Border Classes="pill warning" IsVisible="{Binding IsFailed}"><TextBlock Text="{DynamicResource S.Lsp.Failed}" /></Border>
+                    </StackPanel>
+                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding Enabled}" OnContent="" OffContent="" />
+                    <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="6" Margin="0,4,0,0">
+                      <TextBlock Classes="hint mono" Text="{Binding InstallHint}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="520" />
+                      <Button Classes="icon small" Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).CopyInstallCommand}" CommandParameter="{Binding}"
+                              ToolTip.Tip="{DynamicResource S.Lsp.CopyInstall}"><ctl:LineIcon Icon="copy" Size="13" /></Button>
+                    </StackPanel>
+                    <TextBox Grid.Row="2" Grid.ColumnSpan="2" Classes="mono" Margin="0,6,0,0" Text="{Binding Command}" PlaceholderText="{DynamicResource S.Lsp.CommandHint}" />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Button Classes="action" HorizontalAlignment="Left" Command="{Binding RestartServersCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6"><ctl:LineIcon Icon="rotate-cw" Size="14" /><TextBlock Text="{DynamicResource S.Lsp.Restart}" /></StackPanel>
+          </Button>
+        </StackPanel>
+      </Border>
+
+      <!-- ===================== Live preview -->
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <ctl:LineIcon Icon="globe" Size="18" Foreground="{DynamicResource B.AccentText}" />
+            <TextBlock Classes="cardtitle" Text="{DynamicResource S.Settings.Preview}" />
+          </StackPanel>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Settings.PreviewTyping}" />
+              <ctl:HintText Text="{DynamicResource S.Settings.PreviewTypingHint}" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding PreviewWhileTyping}" OnContent="" OffContent="" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Settings.ClickToSource}" />
+              <ctl:HintText Text="{DynamicResource S.Settings.ClickToSourceHint}" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding PreviewClickToSource}" OnContent="" OffContent="" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <TextBlock Text="{DynamicResource S.Settings.PreviewDelay}" />
+            <NumericUpDown Grid.Column="1" Minimum="50" Maximum="5000" Increment="50" FormatString="0" Value="{Binding PreviewDelayMs}" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- ===================== Terminal and tasks -->
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <ctl:LineIcon Icon="square-terminal" Size="18" Foreground="{DynamicResource B.AccentText}" />
+            <TextBlock Classes="cardtitle" Text="{DynamicResource S.Settings.Terminal}" />
+          </StackPanel>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Settings.TerminalShell}" />
+            </StackPanel>
+            <ComboBox Grid.Column="1" ItemsSource="{Binding ShellChoices}" SelectedItem="{Binding TerminalShell}" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Settings.TerminalFont}" />
+            </StackPanel>
+            <NumericUpDown Grid.Column="1" Minimum="8" Maximum="32" Increment="1" FormatString="0" Value="{Binding TerminalFontSize}" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Settings.CopyOnSelect}" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding TerminalCopyOnSelect}" OnContent="" OffContent="" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Settings.SaveBeforeTask}" />
+              <ctl:HintText Text="{DynamicResource S.Settings.SaveBeforeTaskHint}" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding SaveBeforeTask}" OnContent="" OffContent="" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- ===================== Game engines -->
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <ctl:LineIcon Icon="gamepad-2" Size="18" Foreground="{DynamicResource B.AccentText}" />
+            <TextBlock Classes="cardtitle" Text="{DynamicResource S.Settings.GameEngines}" />
+          </StackPanel>
+          <StackPanel Spacing="4">
+            <TextBlock Text="{DynamicResource S.Settings.GodotPath}" />
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBox Classes="mono" Text="{Binding GodotPath}" PlaceholderText="godot" />
+              <Button Classes="action" Grid.Column="1" Margin="8,0,0,0" Command="{Binding BrowseGodotCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="6"><ctl:LineIcon Icon="folder-open" Size="14" /><TextBlock Text="{DynamicResource S.Settings.Browse}" /></StackPanel>
+              </Button>
+            </Grid>
+          </StackPanel>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Settings.GodotPort}" />
+              <ctl:HintText Text="{DynamicResource S.Settings.GodotPortHint}" />
+            </StackPanel>
+            <NumericUpDown Grid.Column="1" Minimum="1" Maximum="65535" Increment="1" FormatString="0" Value="{Binding GodotLspPort}" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Settings.HideMeta}" />
+              <ctl:HintText Text="{DynamicResource S.Settings.HideMetaHint}" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding HideUnityMeta}" OnContent="" OffContent="" />
+          </Grid>
+          <StackPanel Spacing="4">
+            <TextBlock Text="{DynamicResource S.Settings.UnityLog}" />
+            <TextBox Classes="mono" Text="{Binding UnityEditorLog}" PlaceholderText="{Binding UnityLogPlaceholder}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- ===================== File types -->
+      <Border Classes="card" IsVisible="{Binding FileTypesSupported}">
+        <StackPanel Spacing="10">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <ctl:LineIcon Icon="files" Size="18" Foreground="{DynamicResource B.AccentText}" />
+              <TextBlock Classes="cardtitle" Text="{DynamicResource S.FileTypes.Title}" />
+            </StackPanel>
+            <Button Grid.Column="1" Classes="link" Command="{Binding SelectAllFileTypesCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="6"><ctl:LineIcon Icon="list-checks" Size="14" /><TextBlock Text="{DynamicResource S.FileTypes.All}" /></StackPanel>
+            </Button>
+          </Grid>
+          <ctl:HintText Text="{DynamicResource S.FileTypes.Hint}" />
+          <!-- Shared pill column: every row wraps at the same width, text never runs under the pill. -->
+          <ItemsControl ItemsSource="{Binding FileTypes}" Grid.IsSharedSizeScope="True">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><StackPanel Spacing="10" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:FileTypeItem">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="FileTypePill" />
+                  </Grid.ColumnDefinitions>
+                  <CheckBox IsChecked="{Binding IsChecked}" VerticalAlignment="Top" MinWidth="0" Padding="0" Margin="0,0,8,0" />
+                  <ctl:LineIcon Grid.Column="1" Icon="{Binding Icon}" Size="15" Margin="0,8,10,0" VerticalAlignment="Top" Foreground="{DynamicResource B.TextSecondary}" />
+                  <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,16,0">
+                    <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                    <TextBlock Classes="hint mono" Text="{Binding Extensions}" TextWrapping="Wrap" />
+                  </StackPanel>
+                  <Border Grid.Column="3" Classes="pill success" IsVisible="{Binding IsRegistered}" VerticalAlignment="Center">
+                    <TextBlock Text="{DynamicResource S.FileTypes.Registered}" />
+                  </Border>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Classes="hint" Text="{Binding FileTypesStatus}" VerticalAlignment="Center" TextWrapping="Wrap" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+              <Button Classes="action" Command="{Binding OpenDefaultAppsCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="6"><ctl:LineIcon Icon="external-link" Size="14" /><TextBlock Text="{DynamicResource S.FileTypes.DefaultApps}" /></StackPanel>
+              </Button>
+              <Button Classes="action primary" Command="{Binding ApplyFileTypesCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="6"><ctl:LineIcon Icon="check" Size="14" /><TextBlock Text="{DynamicResource S.FileTypes.Apply}" /></StackPanel>
+              </Button>
+            </StackPanel>
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- ===================== Source control -->
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <ctl:LineIcon Icon="git-branch" Size="18" Foreground="{DynamicResource B.AccentText}" />
+            <TextBlock Classes="cardtitle" Text="{DynamicResource S.Settings.Git}" />
+          </StackPanel>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Settings.GitEnabled}" />
+              <ctl:HintText Text="{DynamicResource S.Settings.GitHint}" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding Git}" OnContent="" OffContent="" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Settings.GitGutter}" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding GitGutter}" OnContent="" OffContent="" />
+          </Grid>
+          <ctl:HintText Text="{DynamicResource S.Git.Missing}" IsVisible="{Binding !GitAvailable}" />
+        </StackPanel>
+      </Border>
+
+      <!-- ===================== Explorer and search -->
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <ctl:LineIcon Icon="folder-tree" Size="18" Foreground="{DynamicResource B.AccentText}" />
+            <TextBlock Classes="cardtitle" Text="{DynamicResource S.Settings.ExplorerSearch}" />
+          </StackPanel>
+          <StackPanel Spacing="4">
+            <TextBlock Text="{DynamicResource S.Settings.Hidden}" />
+            <TextBox Classes="mono" Text="{Binding ExplorerHidden}" />
+          </StackPanel>
+          <StackPanel Spacing="4">
+            <TextBlock Text="{DynamicResource S.Settings.SkipFolders}" />
+            <TextBox Classes="mono" Text="{Binding SearchSkipFolders}" />
+          </StackPanel>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <TextBlock Text="{DynamicResource S.Settings.SearchMax}" />
+            <NumericUpDown Grid.Column="1" Minimum="1" Maximum="500" Increment="1" FormatString="0" Value="{Binding SearchMaxFileMb}" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- ===================== Windows integration -->
+      <Border Classes="card" IsVisible="{Binding ShellSupported}">
+        <StackPanel Spacing="10">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <ctl:LineIcon Icon="mouse-pointer-click" Size="18" Foreground="{DynamicResource B.AccentText}" />
+            <TextBlock Classes="cardtitle" Text="{DynamicResource S.Settings.Shell}" />
+          </StackPanel>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Settings.ShellEnable}" />
+              <ctl:HintText Text="{DynamicResource S.Settings.ShellHint}" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding IsShellRegistered}" OnContent="" OffContent="" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- ===================== Data -->
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <ctl:LineIcon Icon="hard-drive" Size="18" Foreground="{DynamicResource B.AccentText}" />
+              <TextBlock Classes="cardtitle" Text="{DynamicResource S.Settings.Data}" />
+            </StackPanel>
+            <Border Grid.Column="1" Classes="pill accent" IsVisible="{Binding IsPortable}"><TextBlock Text="{DynamicResource S.Settings.Portable}" /></Border>
+          </Grid>
+          <Grid ColumnDefinitions="*,Auto">
+            <SelectableTextBlock Classes="mono muted" Text="{Binding DataFolder}" VerticalAlignment="Center" TextWrapping="Wrap" />
+            <Button Classes="action" Grid.Column="1" Margin="12,0,0,0" Command="{Binding OpenDataFolderCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="6"><ctl:LineIcon Icon="folder-open" Size="14" /><TextBlock Text="{DynamicResource S.Settings.OpenFolder}" /></StackPanel>
+            </Button>
+          </Grid>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

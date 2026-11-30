@@ -1,0 +1,79 @@
+{
+  "name": "godot-tools-grammars",
+  "displayName": "Godot (GDScript, scenes, resources, shaders)",
+  "version": "2.7.1",
+  "contributes": {
+    "languages": [
+      {
+        "id": "gdscript",
+        "aliases": [
+          "GDScript",
+          "gdscript"
+        ],
+        "extensions": [
+          ".gd"
+        ],
+        "configuration": "./configurations/gdscript.language-configuration.json"
+      },
+      {
+        "id": "gdscene",
+        "aliases": [
+          "GDScene",
+          "gdscene"
+        ],
+        "extensions": [
+          ".tscn"
+        ],
+        "configuration": "./configurations/gdresource.language-configuration.json"
+      },
+      {
+        "id": "gdresource",
+        "aliases": [
+          "GDResource",
+          "gdresource"
+        ],
+        "extensions": [
+          ".godot",
+          ".tres",
+          ".import",
+          ".gdns",
+          ".gdnlib"
+        ],
+        "configuration": "./configurations/gdresource.language-configuration.json"
+      },
+      {
+        "id": "gdshader",
+        "aliases": [
+          "gdshader"
+        ],
+        "extensions": [
+          ".gdshader",
+          ".gdshaderinc"
+        ],
+        "configuration": "./configurations/gdshader.language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "gdscript",
+        "scopeName": "source.gdscript",
+        "path": "./syntaxes/GDScript.tmLanguage.json"
+      },
+      {
+        "language": "gdresource",
+        "scopeName": "source.gdresource",
+        "path": "./syntaxes/GDResource.tmLanguage.json"
+      },
+      {
+        "language": "gdscene",
+        "scopeName": "source.gdresource",
+        "path": "./syntaxes/GDResource.tmLanguage.json"
+      },
+      {
+        "language": "gdshader",
+        "scopeName": "source.gdshader",
+        "path": "./syntaxes/GDShader.tmLanguage.json"
+      }
+    ]
+  }
+}

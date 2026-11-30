@@ -1,0 +1,150 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:CodeNova.App.ViewModels"
+             xmlns:ctl="using:CodeNova.App.Controls"
+             x:Class="CodeNova.App.Views.AboutView"
+             x:DataType="vm:AboutViewModel">
+
+  <ScrollViewer Background="{DynamicResource B.BgContent}">
+    <StackPanel Classes="settingspage">
+      <Border Classes="card">
+        <Grid ColumnDefinitions="Auto,*">
+          <Path Classes="logo" Width="96" Height="96" VerticalAlignment="Top" />
+          <StackPanel Grid.Column="1" Margin="22,0,0,0" Spacing="6">
+            <TextBlock Classes="h1" Text="CodeNova" />
+            <TextBlock Classes="muted" Text="{DynamicResource S.About.Tagline}" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+              <Border Classes="pill accent"><TextBlock Text="{Binding Version, StringFormat='Version {0}'}" /></Border>
+              <Border Classes="pill"><TextBlock Text="MIT" /></Border>
+            </StackPanel>
+            <TextBlock Classes="muted small mono" Text="{Binding Runtime}" TextWrapping="Wrap" Margin="0,4,0,0" />
+            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,10,0,0" HorizontalAlignment="Right">
+              <Button Command="{Binding OpenWebsiteCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="6"><ctl:LineIcon Icon="globe" Size="14" /><TextBlock Text="sksdesign.de" /></StackPanel>
+              </Button>
+              <Button Classes="primary" Command="{Binding OpenRepositoryCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="6"><ctl:LineIcon Icon="git-branch" Size="14" /><TextBlock Text="GitHub" /></StackPanel>
+              </Button>
+            </StackPanel>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- ===================== Updates -->
+      <Border Classes="card" DataContext="{Binding Updates}">
+        <StackPanel Spacing="10" x:DataType="vm:UpdatesViewModel">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <ctl:LineIcon Icon="download" Size="18" Foreground="{DynamicResource B.AccentText}" />
+            <TextBlock Classes="cardtitle" Text="{DynamicResource S.Update.Title}" />
+          </StackPanel>
+          <ctl:HintText Text="{DynamicResource S.Update.Hint}" />
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource S.Update.Enable}" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding CheckForUpdates}" OnContent="" OffContent="" />
+          </Grid>
+          <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding CheckForUpdates}">
+            <StackPanel Spacing="2" VerticalAlignment="Center">
+              <TextBlock>
+                <Run Text="{DynamicResource S.Update.Installed}" />
+                <Run Text="{Binding CurrentVersion}" FontWeight="SemiBold" />
+              </TextBlock>
+              <TextBlock Classes="muted small" Text="{Binding UpdateStatus}" TextWrapping="Wrap" />
+            </StackPanel>
+            <Button Classes="action" Grid.Column="1" Command="{Binding CheckUpdatesCommand}" IsEnabled="{Binding !IsCheckingUpdate}">
+              <StackPanel Orientation="Horizontal" Spacing="6"><ctl:LineIcon Icon="refresh-cw" Size="14" /><TextBlock Text="{DynamicResource S.Update.CheckNow}" /></StackPanel>
+            </Button>
+          </Grid>
+          <Border Classes="inset" IsVisible="{Binding HasUpdate}" Padding="12" CornerRadius="6" Background="{DynamicResource B.AccentSoft}">
+            <StackPanel Spacing="8">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <ctl:LineIcon Icon="sparkles" Size="16" Foreground="{DynamicResource B.AccentText}" />
+                <TextBlock FontWeight="SemiBold">
+                  <Run Text="{DynamicResource S.Update.New}" />
+                  <Run Text="{Binding LatestVersion}" />
+                </TextBlock>
+              </StackPanel>
+              <TextBlock Text="{Binding ReleaseNotes}" TextWrapping="Wrap" MaxHeight="160" FontSize="12" />
+              <ProgressBar Minimum="0" Maximum="100" Value="{Binding DownloadProgress}" IsVisible="{Binding IsDownloading}" Height="4" />
+              <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                <Button Classes="action" Command="{Binding OpenReleasePageCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="6"><ctl:LineIcon Icon="external-link" Size="14" /><TextBlock Text="{DynamicResource S.Update.Page}" /></StackPanel>
+                </Button>
+                <Button Classes="action" Command="{Binding CancelDownloadCommand}" IsVisible="{Binding IsDownloading}">
+                  <StackPanel Orientation="Horizontal" Spacing="6"><ctl:LineIcon Icon="x" Size="14" /><TextBlock Text="{DynamicResource S.Cancel}" /></StackPanel>
+                </Button>
+                <Button Classes="action" Command="{Binding ShowDownloadCommand}" IsVisible="{Binding HasDownload}">
+                  <StackPanel Orientation="Horizontal" Spacing="6"><ctl:LineIcon Icon="folder-search" Size="14" /><TextBlock Text="{DynamicResource S.Update.Show}" /></StackPanel>
+                </Button>
+                <Button Classes="action primary" Command="{Binding RunInstallerCommand}" IsVisible="{Binding HasDownload}">
+                  <StackPanel Orientation="Horizontal" Spacing="6"><ctl:LineIcon Icon="play" Size="14" /><TextBlock Text="{DynamicResource S.Update.Install}" /></StackPanel>
+                </Button>
+                <Button Classes="action primary" Command="{Binding DownloadUpdateCommand}" IsVisible="{Binding !HasDownload}" IsEnabled="{Binding !IsDownloading}">
+                  <StackPanel Orientation="Horizontal" Spacing="6"><ctl:LineIcon Icon="download" Size="14" /><TextBlock Text="{DynamicResource S.Update.Download}" /></StackPanel>
+                </Button>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <TextBlock Classes="cardtitle" Text="{DynamicResource S.About.Copyright}" />
+          <TextBlock Text="© 2026 sksdesign | complicatiion" />
+          <TextBlock Classes="muted" Text="{DynamicResource S.About.License}" TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Classes="cardtitle" Text="{DynamicResource S.About.ThirdParty}" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Command="{Binding OpenLicensesCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="6"><ctl:LineIcon Icon="scroll-text" Size="14" /><TextBlock Text="{DynamicResource S.About.Licenses}" /></StackPanel>
+            </Button>
+          </Grid>
+          <ItemsControl ItemsSource="{Binding Components}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:AboutComponent">
+                <Grid ColumnDefinitions="*,Auto" Margin="0,3">
+                  <Button Classes="link" Content="{Binding Name}" Command="{Binding $parent[ItemsControl].((vm:AboutViewModel)DataContext).OpenUrlCommand}" CommandParameter="{Binding Url}" />
+                  <Border Grid.Column="1" Classes="pill"><TextBlock Text="{Binding License}" /></Border>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="cardtitle" Text="{DynamicResource S.About.Keys}" />
+          <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" Classes="keys">
+            <TextBlock Grid.Row="0" Classes="mono accent" Text="Ctrl+N / Ctrl+O / Ctrl+Shift+O" />
+            <TextBlock Grid.Row="0" Grid.Column="1" Text="{DynamicResource S.Keys.Open}" />
+            <TextBlock Grid.Row="1" Classes="mono accent" Text="Ctrl+S / Ctrl+Shift+S / Ctrl+Alt+S" />
+            <TextBlock Grid.Row="1" Grid.Column="1" Text="{DynamicResource S.Keys.Save}" />
+            <TextBlock Grid.Row="2" Classes="mono accent" Text="Ctrl+F / Ctrl+H / F3" />
+            <TextBlock Grid.Row="2" Grid.Column="1" Text="{DynamicResource S.Keys.Find}" />
+            <TextBlock Grid.Row="3" Classes="mono accent" Text="Ctrl+Shift+F" />
+            <TextBlock Grid.Row="3" Grid.Column="1" Text="{DynamicResource S.Menu.FindInFiles}" />
+            <TextBlock Grid.Row="4" Classes="mono accent" Text="Ctrl+G" />
+            <TextBlock Grid.Row="4" Grid.Column="1" Text="{DynamicResource S.Menu.GoToLine}" />
+            <TextBlock Grid.Row="5" Classes="mono accent" Text="Ctrl+D / Ctrl+Shift+K / Alt+↑↓" />
+            <TextBlock Grid.Row="5" Grid.Column="1" Text="{DynamicResource S.Keys.Lines}" />
+            <TextBlock Grid.Row="6" Classes="mono accent" Text="Ctrl+# (Ctrl+/)" />
+            <TextBlock Grid.Row="6" Grid.Column="1" Text="{DynamicResource S.Menu.ToggleComment}" />
+            <TextBlock Grid.Row="7" Classes="mono accent" Text="Ctrl+Tab / Ctrl+W" />
+            <TextBlock Grid.Row="7" Grid.Column="1" Text="{DynamicResource S.Keys.Tabs}" />
+            <TextBlock Grid.Row="8" Classes="mono accent" Text="Ctrl+B / Ctrl+J / Alt+Z" />
+            <TextBlock Grid.Row="8" Grid.Column="1" Text="{DynamicResource S.Keys.View}" />
+            <TextBlock Grid.Row="9" Classes="mono accent" Text="Ctrl + Mouse wheel / F11" />
+            <TextBlock Grid.Row="9" Grid.Column="1" Text="{DynamicResource S.Keys.Zoom}" />
+          </Grid>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

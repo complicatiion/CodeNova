@@ -1,0 +1,13 @@
+{
+  "Function": { "prefix": "func", "body": ["func ${1:name}(${2}) -> ${3:void}:", "\t${0:pass}"], "description": "Function" },
+  "_ready": { "prefix": "ready", "body": ["func _ready() -> void:", "\t${0:pass}"], "description": "Called when the node enters the scene tree" },
+  "_process": { "prefix": "process", "body": ["func _process(delta: float) -> void:", "\t${0:pass}"], "description": "Called every frame" },
+  "_physics_process": { "prefix": "physics", "body": ["func _physics_process(delta: float) -> void:", "\t${0:pass}"], "description": "Called every physics frame" },
+  "_input": { "prefix": "input", "body": ["func _input(event: InputEvent) -> void:", "\t${0:pass}"], "description": "Input events" },
+  "Signal": { "prefix": "signal", "body": ["signal ${1:name}(${2})"], "description": "Signal" },
+  "Export variable": { "prefix": "export", "body": ["@export var ${1:name}: ${2:int} = ${0:0}"], "description": "Exported property" },
+  "Onready variable": { "prefix": "onready", "body": ["@onready var ${1:node} = \\$${2:Path}"], "description": "Node reference" },
+  "Class": { "prefix": "class_name", "body": ["class_name ${1:Name}", "extends ${2:Node}", "", "$0"], "description": "Named class" },
+  "For loop": { "prefix": "for", "body": ["for ${1:i} in ${2:range(10)}:", "\t${0:pass}"], "description": "for loop" },
+  "Match": { "prefix": "match", "body": ["match ${1:value}:", "\t${2:pattern}:", "\t\t${0:pass}", "\t_:", "\t\tpass"], "description": "match statement" }
+}

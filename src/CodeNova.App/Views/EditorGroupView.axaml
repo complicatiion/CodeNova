@@ -1,0 +1,119 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:CodeNova.App.ViewModels"
+             xmlns:ctl="using:CodeNova.App.Controls"
+             x:Class="CodeNova.App.Views.EditorGroupView"
+             x:DataType="vm:EditorGroupViewModel">
+
+  <DockPanel>
+    <!-- Accent line on the focused group (only in split view) -->
+    <Border DockPanel.Dock="Top" Height="2" Classes="groupline" Classes.active="{Binding IsActive}" IsVisible="{Binding Owner.IsSplit}" />
+
+    <!-- Tab strip -->
+    <Border DockPanel.Dock="Top" x:Name="Strip" Background="{DynamicResource B.BgWindow}" BorderBrush="{DynamicResource B.Border}" BorderThickness="0,0,0,1"
+            IsVisible="{Binding !IsEmpty}">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="4,0,6,0" VerticalAlignment="Center">
+          <Button Classes="icon small" Command="{Binding Owner.OpenPreviewCommand}" ToolTip.Tip="{DynamicResource S.Menu.Preview}"><ctl:LineIcon Icon="globe" Size="15" /></Button>
+          <Button Classes="icon small" Command="{Binding Owner.SplitRightCommand}" ToolTip.Tip="{DynamicResource S.Menu.SplitRight}"><ctl:LineIcon Icon="columns-2" Size="15" /></Button>
+          <Button Classes="icon small" Command="{Binding Owner.CloseSplitCommand}" IsVisible="{Binding Owner.IsSplit}" ToolTip.Tip="{DynamicResource S.Menu.CloseSplit}"><ctl:LineIcon Icon="x" Size="15" /></Button>
+        </StackPanel>
+        <ScrollViewer x:Name="TabScroll" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+          <ItemsControl x:Name="TabItems" ItemsSource="{Binding Tabs}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:TabViewModel">
+                <Border Classes="tab" Classes.selected="{Binding IsSelected}" Classes.dirty="{Binding IsDirty}" ToolTip.Tip="{Binding ToolTip}"
+                        PointerPressed="TabPressed" PointerMoved="TabMoved" PointerReleased="TabReleased" PointerCaptureLost="TabCaptureLost">
+                  <Border.ContextMenu>
+                    <ContextMenu Opening="TabMenuOpening">
+                      <MenuItem Header="{DynamicResource S.Menu.CloseTab}" Click="TabMenuClose"><MenuItem.Icon><ctl:LineIcon Icon="x" /></MenuItem.Icon></MenuItem>
+                      <MenuItem Header="{DynamicResource S.Menu.CloseOthers}" Click="TabMenuCloseOthers"><MenuItem.Icon><ctl:LineIcon Icon="list-x" /></MenuItem.Icon></MenuItem>
+                      <MenuItem Header="{DynamicResource S.Menu.CloseAll}" Click="TabMenuCloseAll"><MenuItem.Icon><ctl:LineIcon Icon="file-x" /></MenuItem.Icon></MenuItem>
+                      <Separator />
+                      <MenuItem Header="{DynamicResource S.Menu.SplitRight}" Click="TabMenuSplitRight"><MenuItem.Icon><ctl:LineIcon Icon="columns-2" /></MenuItem.Icon></MenuItem>
+                      <MenuItem Header="{DynamicResource S.Menu.SplitDown}" Click="TabMenuSplitDown"><MenuItem.Icon><ctl:LineIcon Icon="rows-2" /></MenuItem.Icon></MenuItem>
+                      <MenuItem Header="{DynamicResource S.Menu.MoveToWindow}" Click="TabMenuNewWindow"><MenuItem.Icon><ctl:LineIcon Icon="external-link" /></MenuItem.Icon></MenuItem>
+                      <Separator />
+                      <MenuItem Header="{DynamicResource S.Menu.CopyPath}" Click="TabMenuCopyPath"><MenuItem.Icon><ctl:LineIcon Icon="clipboard-copy" /></MenuItem.Icon></MenuItem>
+                      <MenuItem Header="{DynamicResource S.Menu.RevealFile}" Click="TabMenuReveal"><MenuItem.Icon><ctl:LineIcon Icon="folder-search" /></MenuItem.Icon></MenuItem>
+                    </ContextMenu>
+                  </Border.ContextMenu>
+                  <Grid ColumnDefinitions="Auto,*,Auto">
+                    <ctl:LineIcon Icon="{Binding Icon}" Size="14" Margin="0,0,7,0" Foreground="{DynamicResource B.TextSecondary}" />
+                    <TextBlock Grid.Column="1" Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    <Panel Grid.Column="2" Width="22" Height="22" Margin="6,0,0,0">
+                      <Ellipse Width="8" Height="8" Fill="{DynamicResource B.TextSecondary}" IsVisible="{Binding IsDirty}" Classes="dirty" />
+                      <Button Classes="tabclose" Click="TabCloseClick" ToolTip.Tip="{DynamicResource S.Menu.CloseTab}">
+                        <ctl:LineIcon Icon="x" Size="13" />
+                      </Button>
+                    </Panel>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+
+    <Panel>
+      <!-- Active tab -->
+      <DockPanel IsVisible="{Binding !IsEmpty}">
+        <ctl:BreadcrumbBar x:Name="Crumbs" DockPanel.Dock="Top" />
+        <ContentControl x:Name="Page" Content="{Binding Selected.View}" />
+      </DockPanel>
+
+      <!-- Welcome / empty group -->
+      <ScrollViewer IsVisible="{Binding IsEmpty}">
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="18" Margin="24" MaxWidth="460">
+          <Path Classes="logo" Width="84" Height="84" HorizontalAlignment="Center" />
+          <TextBlock Classes="h1" Text="CodeNova" HorizontalAlignment="Center" />
+          <StackPanel Spacing="6">
+            <Button Classes="welcome" Command="{Binding Owner.NewFileCommand}">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <ctl:LineIcon Icon="file-plus" Size="17" Foreground="{DynamicResource B.AccentText}" />
+                <TextBlock Grid.Column="1" Text="{DynamicResource S.Menu.NewFile}" Margin="12,0" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2" Classes="muted small" Text="Ctrl+N" VerticalAlignment="Center" />
+              </Grid>
+            </Button>
+            <Button Classes="welcome" Command="{Binding Owner.OpenFileCommand}">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <ctl:LineIcon Icon="file" Size="17" Foreground="{DynamicResource B.AccentText}" />
+                <TextBlock Grid.Column="1" Text="{DynamicResource S.Menu.OpenFile}" Margin="12,0" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2" Classes="muted small" Text="Ctrl+O" VerticalAlignment="Center" />
+              </Grid>
+            </Button>
+            <Button Classes="welcome" Command="{Binding Owner.OpenFolderPickCommand}">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <ctl:LineIcon Icon="folder-open" Size="17" Foreground="{DynamicResource B.AccentText}" />
+                <TextBlock Grid.Column="1" Text="{DynamicResource S.Menu.OpenFolder}" Margin="12,0" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2" Classes="muted small" Text="Ctrl+Shift+O" VerticalAlignment="Center" />
+              </Grid>
+            </Button>
+          </StackPanel>
+          <StackPanel x:Name="RecentBlock" Spacing="4">
+            <TextBlock Classes="section" Text="{DynamicResource S.Welcome.Recent}" Margin="0,6,0,4" />
+            <ItemsControl x:Name="RecentList">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:RecentItem">
+                  <Button Classes="recent" Command="{Binding Open}" ToolTip.Tip="{Binding Path}">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                      <ctl:LineIcon Icon="{Binding Icon}" Size="15" Foreground="{DynamicResource B.TextSecondary}" />
+                      <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding Folder}" Classes="muted small" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="280" />
+                    </StackPanel>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+    </Panel>
+  </DockPanel>
+</UserControl>

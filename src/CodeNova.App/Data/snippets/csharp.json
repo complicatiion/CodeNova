@@ -1,0 +1,33 @@
+{
+  // Unity snippets (prefix "u-")
+  "Unity MonoBehaviour": {
+    "prefix": "u-mono",
+    "body": [
+      "using UnityEngine;",
+      "",
+      "public class ${1:$TM_FILENAME_BASE} : MonoBehaviour",
+      "{",
+      "\tprivate void Start()",
+      "\t{",
+      "\t\t$0",
+      "\t}",
+      "",
+      "\tprivate void Update()",
+      "\t{",
+      "\t}",
+      "}"
+    ],
+    "description": "MonoBehaviour class named like the file"
+  },
+  "Unity ScriptableObject": {
+    "prefix": "u-so",
+    "body": ["using UnityEngine;", "", "[CreateAssetMenu(fileName = \"${1:$TM_FILENAME_BASE}\", menuName = \"${2:Data}/${1}\")]", "public class $1 : ScriptableObject", "{", "\t$0", "}"],
+    "description": "ScriptableObject with asset menu"
+  },
+  "Unity SerializeField": { "prefix": "u-field", "body": ["[SerializeField] private ${1:float} ${2:speed}${3: = 5f};"], "description": "Serialized private field" },
+  "Unity Awake": { "prefix": "u-awake", "body": ["private void Awake()", "{", "\t$0", "}"], "description": "Awake" },
+  "Unity OnTriggerEnter": { "prefix": "u-trigger", "body": ["private void OnTriggerEnter(Collider other)", "{", "\t$0", "}"], "description": "OnTriggerEnter" },
+  "Unity OnCollisionEnter": { "prefix": "u-collision", "body": ["private void OnCollisionEnter(Collision collision)", "{", "\t$0", "}"], "description": "OnCollisionEnter" },
+  "Unity Coroutine": { "prefix": "u-coroutine", "body": ["private System.Collections.IEnumerator ${1:Routine}()", "{", "\tyield return new WaitForSeconds(${2:1f});", "\t$0", "}"], "description": "Coroutine" },
+  "Unity GetComponent": { "prefix": "u-get", "body": ["${1:var} ${2:body} = GetComponent<${3:Rigidbody}>();"], "description": "GetComponent" }
+}

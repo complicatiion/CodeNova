@@ -1,0 +1,113 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:CodeNova.App.ViewModels"
+             xmlns:ctl="using:CodeNova.App.Controls"
+             x:Class="CodeNova.App.Views.SearchPanelView"
+             x:DataType="vm:SearchViewModel">
+
+  <DockPanel Margin="10,4,6,6">
+    <!-- Header: title and collapse -->
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,4">
+      <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+        <ctl:LineIcon Icon="text-search" Size="14" Foreground="{DynamicResource B.AccentText}" />
+        <TextBlock Classes="section" Text="{DynamicResource S.Search.Title}" VerticalAlignment="Center" />
+      </StackPanel>
+      <Button Grid.Column="1" Classes="icon small" Command="{Binding HideCommand}" ToolTip.Tip="{DynamicResource S.Search.Hide}">
+        <ctl:LineIcon Icon="chevron-down" Size="15" />
+      </Button>
+    </Grid>
+
+    <!-- Query row -->
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto,Auto" RowDefinitions="Auto,Auto,Auto">
+      <ToggleButton Classes="icon small" IsChecked="{Binding ShowReplace}" ToolTip.Tip="{DynamicResource S.Search.ToggleReplace}" VerticalAlignment="Center" Margin="0,0,6,0">
+        <ctl:LineIcon Icon="chevron-right" Size="14" />
+      </ToggleButton>
+      <TextBox Grid.Column="1" x:Name="QueryBox" Classes="search mono" Text="{Binding Query}" PlaceholderText="{DynamicResource S.Search.Placeholder}" KeyDown="QueryKeyDown" />
+      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" Margin="6,0,0,0" VerticalAlignment="Center">
+        <ToggleButton Classes="icon small" IsChecked="{Binding MatchCase}" ToolTip.Tip="{DynamicResource S.Search.MatchCase}"><ctl:LineIcon Icon="case-sensitive" Size="15" /></ToggleButton>
+        <ToggleButton Classes="icon small" IsChecked="{Binding WholeWord}" ToolTip.Tip="{DynamicResource S.Search.WholeWord}"><ctl:LineIcon Icon="whole-word" Size="15" /></ToggleButton>
+        <ToggleButton Classes="icon small" IsChecked="{Binding UseRegex}" ToolTip.Tip="{DynamicResource S.Search.Regex}"><ctl:LineIcon Icon="regex" Size="15" /></ToggleButton>
+        <ToggleButton Classes="icon small" IsChecked="{Binding ShowFilters}" ToolTip.Tip="{DynamicResource S.Search.Filters}"><ctl:LineIcon Icon="list-filter" Size="15" /></ToggleButton>
+      </StackPanel>
+      <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" Margin="8,0,0,0">
+        <Button Classes="ghost" Command="{Binding CancelSearchCommand}" IsVisible="{Binding IsBusy}">
+          <StackPanel Orientation="Horizontal" Spacing="6"><ctl:LineIcon Icon="square" Size="14" /><TextBlock Text="{DynamicResource S.Search.Stop}" /></StackPanel>
+        </Button>
+        <Button Classes="primary" Command="{Binding RunCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="6"><ctl:LineIcon Icon="search" Size="14" /><TextBlock Text="{DynamicResource S.Search.Run}" /></StackPanel>
+        </Button>
+      </StackPanel>
+
+      <!-- Replace row -->
+      <TextBox Grid.Row="1" Grid.Column="1" Classes="search mono" Margin="0,6,0,0" Text="{Binding Replacement}" PlaceholderText="{DynamicResource S.Search.ReplacePlaceholder}" IsVisible="{Binding ShowReplace}" />
+      <Button Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="2" Margin="6,6,0,0" HorizontalAlignment="Left" Command="{Binding ReplaceAllCommand}" IsVisible="{Binding ShowReplace}">
+        <StackPanel Orientation="Horizontal" Spacing="6"><ctl:LineIcon Icon="replace-all" Size="14" /><TextBlock Text="{DynamicResource S.Search.ReplaceAll}" /></StackPanel>
+      </Button>
+
+      <!-- Include / exclude -->
+      <Grid Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="3" ColumnDefinitions="*,8,*" Margin="0,6,0,0" IsVisible="{Binding ShowFilters}">
+        <TextBox Classes="search mono" Text="{Binding Include}" PlaceholderText="{DynamicResource S.Search.Include}" />
+        <TextBox Grid.Column="2" Classes="search mono" Text="{Binding Exclude}" PlaceholderText="{DynamicResource S.Search.Exclude}" />
+      </Grid>
+    </Grid>
+
+    <!-- Summary -->
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,8,0,4">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <ProgressBar IsIndeterminate="True" Width="60" Height="3" IsVisible="{Binding IsBusy}" VerticalAlignment="Center" />
+        <TextBlock Text="{Binding Summary}" Classes="muted small" Classes.danger="{Binding HasError}" VerticalAlignment="Center" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2">
+        <Button Classes="icon small" Command="{Binding ToggleExpandAllCommand}" ToolTip.Tip="{DynamicResource S.Search.ExpandAll}"><ctl:LineIcon Icon="list-collapse" Size="14" /></Button>
+        <Button Classes="icon small" Command="{Binding ClearCommand}" ToolTip.Tip="{DynamicResource S.Search.Clear}"><ctl:LineIcon Icon="eraser" Size="14" /></Button>
+      </StackPanel>
+    </Grid>
+
+    <!-- Results: file → lines -->
+    <TreeView x:Name="ResultTree" Classes="results" ItemsSource="{Binding Results}" Tapped="ResultTapped" KeyDown="ResultKeyDown">
+      <TreeView.Styles>
+        <Style Selector="TreeViewItem" x:DataType="vm:SearchFileResult">
+          <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+        </Style>
+      </TreeView.Styles>
+      <TreeView.DataTemplates>
+        <TreeDataTemplate DataType="vm:SearchFileResult" ItemsSource="{Binding Lines}">
+          <Grid ColumnDefinitions="*,Auto" Classes="resultrow" Background="Transparent">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <ctl:LineIcon Icon="file-text" Size="14" Foreground="{DynamicResource B.TextSecondary}" />
+              <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding Folder}" Classes="muted small" VerticalAlignment="Center" />
+              <Border Classes="pill" Padding="7,0"><TextBlock Text="{Binding Count}" FontSize="11" /></Border>
+            </StackPanel>
+            <Button Grid.Column="1" Classes="icon small exclude" Command="{Binding $parent[UserControl].((vm:SearchViewModel)DataContext).DismissCommand}" CommandParameter="{Binding}" ToolTip.Tip="{DynamicResource S.Search.Exclude1}">
+              <ctl:LineIcon Icon="x" Size="13" />
+            </Button>
+          </Grid>
+        </TreeDataTemplate>
+        <DataTemplate DataType="vm:SearchLineResult">
+          <Grid ColumnDefinitions="*,Auto" Classes="resultrow" Background="Transparent">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <TextBlock Text="{Binding Location}" Classes="muted small mono" MinWidth="56" VerticalAlignment="Center" />
+              <!-- Without replace: hit highlighted -->
+              <TextBlock Classes="mono" VerticalAlignment="Center" IsVisible="{Binding !HasReplacement}">
+                <Run Text="{Binding Before}" />
+                <Run Text="{Binding Hit}" Background="{DynamicResource B.AccentMenu}" FontWeight="SemiBold" />
+                <Run Text="{Binding After}" />
+              </TextBlock>
+              <!-- Replace preview: old text struck through, new text marked -->
+              <TextBlock Classes="mono" VerticalAlignment="Center" IsVisible="{Binding HasReplacement}">
+                <Run Text="{Binding Before}" />
+                <Run Text="{Binding Hit}" Background="{DynamicResource B.DangerSoft}" TextDecorations="Strikethrough" />
+                <Run Text="{Binding Replacement}" Background="{DynamicResource B.AccentMenu}" FontWeight="SemiBold" />
+                <Run Text="{Binding After}" />
+              </TextBlock>
+            </StackPanel>
+            <Button Grid.Column="1" Classes="icon small exclude" Command="{Binding $parent[UserControl].((vm:SearchViewModel)DataContext).DismissCommand}" CommandParameter="{Binding}" ToolTip.Tip="{DynamicResource S.Search.Exclude1}">
+              <ctl:LineIcon Icon="x" Size="13" />
+            </Button>
+          </Grid>
+        </DataTemplate>
+      </TreeView.DataTemplates>
+    </TreeView>
+  </DockPanel>
+</UserControl>
