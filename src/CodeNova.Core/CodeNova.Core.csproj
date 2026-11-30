@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>CodeNova.Core</RootNamespace>
+    <AssemblyName>CodeNova.Core</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="CodeNova.Core.Tests" />
+  </ItemGroup>
+
+</Project>
